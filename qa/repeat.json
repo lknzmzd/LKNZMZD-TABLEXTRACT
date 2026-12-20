@@ -1,0 +1,303 @@
+{
+  "packageSHA256": "1cf6811f33964e62cb9d7d9e36e1a33d9313c8c02fbf662807e4104bf8ded0bb",
+  "driver": "Chrome Extensions.triggerAction",
+  "cases": [
+    {
+      "id": "sort",
+      "url": "https://the-internet.herokuapp.com/tables",
+      "pass": true,
+      "httpStatus": 200,
+      "totalSourceRows": 5,
+      "renderedRowsIncludingHeaders": 5,
+      "open": true,
+      "close": true,
+      "reopen": true,
+      "detected": "2 tables detected",
+      "dropdown": true,
+      "escape": true,
+      "pick": "link",
+      "preview": "4 rows · 6 columns",
+      "files": {
+        "xlsx": {
+          "name": "Table-2.xlsx",
+          "size": 2741,
+          "sha256": "b74b548764b3d6cc7888d0bbd0409410ebe35de903f16a99395c3e693793a630"
+        },
+        "csv": {
+          "name": "Table-2.csv",
+          "size": 335,
+          "sha256": "980cb22ff10880b2df75654d1b9a725d08a5c4d46eddd56ded36bc81750719a1"
+        },
+        "json": {
+          "name": "Table-2.json",
+          "size": 742,
+          "sha256": "e70ad558d6f3b400038e1ac5662c6e6eda53a484f61581dbb707897d2bc2f0f6"
+        },
+        "tsv": {
+          "name": "Table-2.tsv",
+          "size": 335,
+          "sha256": "abe8f14f7a311fef055d54b0c13d633949b9f5d15f01001d234d4946876d9ee5"
+        },
+        "multi": {
+          "name": "Table-2-workbook.xlsx",
+          "size": 3615,
+          "sha256": "87998178f589f05710325b665d54efcb1110f11f5b9696348e4c8a4b7f978295"
+        }
+      },
+      "unchanged": true,
+      "checked": {
+        "rows": 4,
+        "columns": 6,
+        "headers": 1,
+        "merges": []
+      }
+    },
+    {
+      "id": "mars",
+      "url": "https://www.w3.org/WAI/tutorials/tables/irregular/",
+      "pass": true,
+      "httpStatus": 200,
+      "totalSourceRows": 4,
+      "renderedRowsIncludingHeaders": 4,
+      "open": true,
+      "close": true,
+      "reopen": true,
+      "detected": "2 tables detected",
+      "escape": true,
+      "pick": "mouse",
+      "preview": "2 rows · 5 columns",
+      "files": {
+        "xlsx": {
+          "name": "Table-1.xlsx",
+          "size": 2632,
+          "sha256": "72c9bd1423ec1c2c27978f12a80aeb6353b67c77d79ca29075ed743d0db82cb5"
+        },
+        "csv": {
+          "name": "Table-1.csv",
+          "size": 156,
+          "sha256": "5a9a92d5c6e1974509cf82b15473d5a65570f57ee177e3ce387bc958703062ed"
+        },
+        "json": {
+          "name": "Table-1.json",
+          "size": 333,
+          "sha256": "07d6f67afda2028e5ff3f6d861a18ab24971c0463216e0671995e792f7789fe9"
+        },
+        "tsv": {
+          "name": "Table-1.tsv",
+          "size": 140,
+          "sha256": "4f7585ab7188325a37236216e706e71a52cccdba852cdfc77afdc263ab201b26"
+        },
+        "grid": {
+          "name": "Table-1.json",
+          "size": 468,
+          "sha256": "780d54807eb173de31fa94eb858c4d2cd1b8e3ce94dfd6419aa7ffe1b432a577"
+        },
+        "semicolon": {
+          "name": "Table-1.csv",
+          "size": 140,
+          "sha256": "49306770d4ba0f80e5c98dbe0705ae57f630a2c1bf8f8091787b11d8370a2d51"
+        }
+      },
+      "unchanged": true,
+      "checked": {
+        "rows": 2,
+        "columns": 5,
+        "headers": 2,
+        "merges": [
+          "A1:A2",
+          "B1:C1",
+          "D1:E1"
+        ]
+      }
+    },
+    {
+      "id": "posters",
+      "url": "https://www.w3.org/WAI/tutorials/tables/irregular/",
+      "pass": true,
+      "httpStatus": 200,
+      "totalSourceRows": 6,
+      "renderedRowsIncludingHeaders": 6,
+      "open": true,
+      "close": true,
+      "reopen": true,
+      "detected": "2 tables detected",
+      "escape": true,
+      "pick": "keyboard",
+      "preview": "5 rows · 5 columns",
+      "files": {
+        "xlsx": {
+          "name": "Poster-availability.xlsx",
+          "size": 2701,
+          "sha256": "ab627fe33537636276260525031d9bb7764f75e5e48989dae03b1e68dd16bb49"
+        },
+        "csv": {
+          "name": "Poster-availability.csv",
+          "size": 210,
+          "sha256": "bde566a8729d7e2df2baaf05c64501c719d09309007d0c359800b029866510c2"
+        },
+        "json": {
+          "name": "Poster-availability.json",
+          "size": 797,
+          "sha256": "7c2c07ebc9142f9defe2e8ba899a5ff242bc8effc48398b3ea798f6aa92002c9"
+        },
+        "tsv": {
+          "name": "Poster-availability.tsv",
+          "size": 210,
+          "sha256": "62d286d6e99ee2d64519993b044ba462fd476101ea76eda0af6f1c56c73f7a52"
+        },
+        "grid": {
+          "name": "Poster-availability.json",
+          "size": 615,
+          "sha256": "8c329789fa4268c6b48b6ee57d26fb31ac8e273c4fd658471d7d19ef99c68694"
+        }
+      },
+      "unchanged": true,
+      "checked": {
+        "rows": 5,
+        "columns": 5,
+        "headers": 1,
+        "merges": [
+          "A2:A4",
+          "A5:A6",
+          "C1:E1"
+        ]
+      }
+    },
+    {
+      "id": "iana",
+      "url": "https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml",
+      "pass": true,
+      "httpStatus": 200,
+      "totalSourceRows": 76,
+      "renderedRowsIncludingHeaders": 76,
+      "open": true,
+      "close": true,
+      "reopen": true,
+      "detected": "2 tables detected",
+      "escape": true,
+      "pick": "mouse",
+      "preview": "75 rows · 3 columns",
+      "files": {
+        "xlsx": {
+          "name": "Table-1.xlsx",
+          "size": 4812,
+          "sha256": "4e05270aa4c5a3b7a00e87e62b24927a3cb49d54d32db82b9fe5a08821d7a564"
+        },
+        "csv": {
+          "name": "Table-1.csv",
+          "size": 3207,
+          "sha256": "c0a50b8a80526464ce0fac38979ac155d04205a6644f832c2386a2df5d49a00a"
+        },
+        "json": {
+          "name": "Table-1.json",
+          "size": 7958,
+          "sha256": "fa2d7331b1c392bd0544fb688826a8f4087772372614f755ede96ca4cf41c3e1"
+        },
+        "tsv": {
+          "name": "Table-1.tsv",
+          "size": 3113,
+          "sha256": "d7ee30e2e2e5af124a6d7193565b390f02249d37641556b54c8893809751f750"
+        }
+      },
+      "unchanged": true,
+      "checked": {
+        "rows": 75,
+        "columns": 3,
+        "headers": 1,
+        "merges": []
+      }
+    },
+    {
+      "id": "wiki",
+      "url": "https://en.wikipedia.org/wiki/List_of_countries_and_dependencies_by_population",
+      "pass": true,
+      "httpStatus": 200,
+      "totalSourceRows": 242,
+      "renderedRowsIncludingHeaders": 241,
+      "open": true,
+      "close": true,
+      "reopen": true,
+      "detected": "3 tables detected",
+      "escape": true,
+      "pick": "mouse",
+      "preview": "240 rows · 6 columns",
+      "files": {
+        "xlsx": {
+          "name": "List-of-countries-and-territories-by-total-population.xlsx",
+          "size": 13982,
+          "sha256": "4e979fad33346db607a81ae7d118f6be78cab85e4dcc7f8d88a3ad896158359e"
+        },
+        "csv": {
+          "name": "List-of-countries-and-territories-by-total-population.csv",
+          "size": 16466,
+          "sha256": "22f5da1f4be8354482a50cd375b32ce9e8af761e602064f2a038fa74dc0d4a37"
+        },
+        "json": {
+          "name": "List-of-countries-and-territories-by-total-population.json",
+          "size": 53335,
+          "sha256": "58e8f90721d792174c6971196e39be361534428c33e8168b9a3cc36c55ef1807"
+        },
+        "tsv": {
+          "name": "List-of-countries-and-territories-by-total-population.tsv",
+          "size": 15990,
+          "sha256": "1f75f86a434510dfce115ddd6612e89350d38b52710469d41e07da3172a9b58f"
+        }
+      },
+      "unchanged": true,
+      "checked": {
+        "rows": 240,
+        "columns": 6,
+        "headers": 1,
+        "merges": []
+      }
+    },
+    {
+      "id": "hours",
+      "url": "https://www.w3.org/WAI/tutorials/tables/two-headers/",
+      "pass": true,
+      "httpStatus": 200,
+      "totalSourceRows": 5,
+      "renderedRowsIncludingHeaders": 5,
+      "open": true,
+      "close": true,
+      "reopen": true,
+      "detected": "2 tables detected",
+      "escape": true,
+      "pick": "mouse",
+      "preview": "4 rows · 6 columns",
+      "files": {
+        "xlsx": {
+          "name": "Delivery-slots.xlsx",
+          "size": 2660,
+          "sha256": "034eddf5c8f6203e4f49ff88c913d6d7f2cc2fa748e055e728c3524dc529b84f"
+        },
+        "csv": {
+          "name": "Delivery-slots.csv",
+          "size": 236,
+          "sha256": "1480845d920599a43bd780a51512734c445754283ad7406b2f5067c54bb6690e"
+        },
+        "json": {
+          "name": "Delivery-slots.json",
+          "size": 660,
+          "sha256": "ba1cafac47c7567534a300bd2bca453208a6d0515cd270ea12205f88531b0b1d"
+        },
+        "tsv": {
+          "name": "Delivery-slots.tsv",
+          "size": 236,
+          "sha256": "9af6582286d6a046be2e21fe99490d7f77a1e4c1c997996e0c71be05408c4a64"
+        }
+      },
+      "unchanged": true,
+      "checked": {
+        "rows": 4,
+        "columns": 6,
+        "headers": 1,
+        "merges": []
+      }
+    }
+  ],
+  "version": "1.1.1",
+  "chrome": "159.0.8154.112",
+  "os": "linux",
+  "pinned": true
+}

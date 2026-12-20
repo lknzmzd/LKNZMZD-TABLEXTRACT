@@ -1,0 +1,30 @@
+{
+  "manifest_version": 3,
+  "name": "LKNZMZD TableXtract",
+  "description": "Pick a table on the current page, preview its structure and export locally to Excel, CSV, JSON or TSV.",
+  "version": "1.1.1",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_title": "Open or close TableXtract",
+    "default_icon": {
+      "16": "icon16.png",
+      "32": "icon32.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "32": "icon32.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

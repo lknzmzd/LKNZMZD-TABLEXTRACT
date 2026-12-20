@@ -1,0 +1,90 @@
+# LKNZMZD TableXtract
+
+Version 1.1.1 · Chrome Manifest V3 · Local processing
+
+Select a table on a webpage, inspect its rows and columns, and export a snapshot to Excel, CSV, JSON or TSV. All runtime code, icons and fonts ship in the package.
+
+Version 1.1.1 recognizes blank corner cells above row labels when the rest of the row contains column headings, including multi-level groups.
+
+## Quick start
+
+1. Extract the **TableXtract Chrome ZIP** to a folder you can leave in place.
+2. Open `chrome://extensions` in desktop Chrome. Turn on **Developer mode**, click **Load unpacked** and select the extracted directory containing `manifest.json`.
+3. Visit a regular webpage with a table. Click **LKNZMZD TableXtract** in the Extensions menu. Pin it for quicker access.
+4. Choose a table from the list or click **Pick on page**. Click the table, or use arrow keys and Enter. Esc cancels the picker.
+5. Check the preview and row count. The row count excludes header rows. Use the expand button for long cells. The refresh button repeats the scan after a page update.
+6. Select a format and click **Download**. **Copy TSV** puts tab-separated values on the clipboard. The browser may prompt you for a save location.
+
+For a quick trial, open the **TableXtract demo HTML** in a browser. It works offline and includes two sample tables and a paste box for tabs, commas or semicolons. Try **Shipments by hub** in Excel to see two levels of headings. Choose **JSON → Grid + merge ranges** to inspect the same structure as data. The demo can read only the content of its own page.
+
+## Saving more than one table
+
+Select **Excel → Add worksheets** when the page contains more than one supported table. The current table is always first. Check each extra table to capture its rows. The number of rows and columns appears beside it. Use **Download 2 sheets** (or the selected count) to export, or **Preview** to return to the main panel. The same cleanup and header inclusion choices apply across sheets. Only the main table uses a manual first-row header override. Each additional table uses its own detected headings.
+
+The selection is temporary. Switching source tables or rescanning clears the additional worksheets. CSV, JSON, TSV and the clipboard always use only the table in the main preview. A workbook contains up to 25 sheets, subject to the combined table size limits below. Worksheet titles are shortened and disambiguated for Excel when needed.
+
+## How to choose a format
+
+| Output | How the table is represented |
+| --- | --- |
+| Excel (.xlsx) | A native workbook with real merged cells, frozen header rows, column widths and alternating row fills. Short integers in consistently numeric columns become numbers. Codes with leading zeros, long IDs, dates, decimals and formula-like text remain strings. |
+| CSV and TSV | UTF-8 files with a byte order mark, CRLF record boundaries and double-quote escaping. Covered cells repeat the merged value so records stay aligned. For CSV, choose a comma or semicolon under **CSV delimiter**. A semicolon is helpful when values contain decimal commas. A spreadsheet may infer types when opening a text file. Import ID columns as text or use Excel output. |
+| JSON records | One object per data row. Multi-level headings form keys such as `Inbound / Orders`. Duplicate keys get a numbered suffix. Blank headings get column numbers. Without headers, output is a list of row arrays. Values are strings. |
+| JSON grid | `rows` preserves the rectangular layout. `headerRows` and `columns` are counts, and `merges` lists A1-style ranges. Covered coordinates use `null`. Empty cells use an empty string. |
+
+CSV, TSV and clipboard text prefix likely formulas with an apostrophe to reduce unintended execution. Review unfamiliar input before opening it in a spreadsheet. Excel output writes text as literal cell content and creates no formulas, macros or external links.
+
+## Settings
+
+- **Include headers** keeps detected leading column headings. On an unmarked table, use **Use first row as header** to interpret the first row as column labels.
+- **Clean whitespace** trims and collapses whitespace, including embedded line breaks. It starts off.
+- **Remove empty rows** drops all-blank rows and recalculates affected ranges. It starts off.
+- **Presets** saves up to 20 named combinations of export format, JSON layout, CSV separator, header inclusion and cleanup options. First-row interpretation stays specific to the current selection. Choose the trash icon to delete a preset.
+- The panel previews a page of rows at a time. Export includes all captured rows that pass the selected options, even if they are outside the preview.
+
+## Supported sources and limits
+
+- The scan covers rendered HTML tables and common ARIA table, grid and treegrid structures in the current top-level document and in open web component shadow roots. The rows and cells must be in the same root as their table. It reads displayed text and span metadata. It skips nested table content within a parent cell and excludes input values and editable content. Cells hidden using CSS visibility keep a blank position when they still occupy space. A nested table can be selected separately.
+- Load the rows you need first. Pagination, collapsed groups and virtual scrolling can leave rows outside the document. An incomplete-grid warning appears when the page supplies evidence of missing rows or columns. Compare the preview count with the source even if there is no warning.
+- The panel exports a snapshot. Click refresh to capture changes. It does not navigate pages, scroll to collect rows, perform OCR or enter frames, closed shadow roots, PDF viewers or canvas-based grids.
+- Chrome restricts access to some pages. If the toolbar shows an exclamation mark, open an ordinary web page and retry. A page may also block downloads or clipboard access. Download TSV if copying is unavailable.
+- The workbook preserves table structure and applies its own formatting. Images, original page styling, hyperlink destinations, controls and scripts are outside the exported data.
+- The grid is limited to 250,000 positions, 16,384 columns and 12 million expanded text characters. The cell and text limits also apply to the sum of all selected worksheets. Malformed overlapping spans raise an error. Excel cells exceeding 32,767 text units prompt a different format. The demo paste box has smaller limits of 30,000 positions, 500 columns, 10,000 rows and two million characters.
+
+## Development
+
+Use Node.js 24 and npm. The Chrome package is already built. The following commands are for developers rebuilding from source.
+
+```sh
+npm ci
+npm test
+npm run package
+npx playwright install chromium
+npm run test:browser
+npm run test:extension
+```
+
+- `npm run package` checks types, builds the unpacked extension in `dist/`, generates the standalone demo, and writes verified ZIP archives into `release/`.
+- `npm test` exercises grid layout, merged-cell transformations, exporters, clipboard text, input parsing and toolbar event handling with mocked Chrome APIs.
+- The browser suite tests the standalone demo and production script on an isolated fixture. It reads back actual downloads, tests clipboard output, and checks panel behavior. Set `CHROMIUM_PATH` for an alternate test binary. Set `EXPORT_TEST_DIR` to retain example files.
+- The separate extension smoke test requires a full Chromium build with unpacked extension support. It checks worker registration, permissions and packaged resources. Set `FULL_CHROMIUM_PATH` for a custom full build.
+- For release sign-off, load the unpacked folder in desktop Chrome. Activate it on a normal HTML table, verify a download and the clipboard, then confirm a second toolbar click closes the panel. Check a restricted page for the badge. Review **PRIVACY.md** and bundled third-party notices before distribution.
+
+The project uses React, TypeScript, Vite, fflate, Lucide, Inter, Vitest and Playwright. The XLSX writer builds a minimal Open XML package locally.
+
+[Chrome's unpacked extension instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) · [Temporary tab access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab)
+
+## Repeat the live Chrome tests
+
+After the build and browser installation above, use a Python environment with openpyxl for the independent workbook reader. The tests use public pages on The Internet, W3C WAI, IANA and Wikipedia. Changes to these pages or network restrictions can affect the results.
+
+```sh
+python3 -m pip install openpyxl==3.1.5
+npm run test:live
+```
+
+Set `PYTHON` if Python is installed under another name. For a visible Chrome window, set `HEADED=1`. Set `FULL_CHROMIUM_PATH` to a recent Google Chrome for Testing executable to run against a specific version. The suite needs Chrome's `Extensions.triggerAction` support. If an outbound proxy is required, set `TEST_PROXY` to its URL.
+
+The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The separate desktop check in the release report clicks the pinned icon on a dedicated Linux display.
+
+Each case saves the source cells, span information, downloaded files and a result record under `test-results/live/`. The checker reads the files independently, compares every cell in source order, checks record keys, and verifies workbook merges and frozen headers. The two tables with spans also exercise Grid JSON. The sorted example tests a two-sheet workbook, and the production table tests CSV with a semicolon delimiter. To repeat one case, use `npm run test:live -- mars`. Other case IDs are `sort`, `posters`, `iana`, `wiki` and `hours`.
