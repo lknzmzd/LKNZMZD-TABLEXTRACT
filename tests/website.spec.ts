@@ -1,20 +1,12 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { extname } from 'node:path'
+import { useSiteArchive } from './site-archive'
 import { strFromU8, unzipSync } from 'fflate'
-
-// Exercise the actual Pages archive, including its CSP. No network server or account required.
-const site = 'https://tablextract.test'
-const files = unzipSync(readFileSync('release/TableXtract-Cloudflare.zip'))
-const csp = strFromU8(files._headers).match(/Content-Security-Policy: (.+)/)![1]
-const types: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.css': 'text/css',
-  '.js': 'text/javascript; charset=utf-8',
-  '.woff2': 'font/woff2',
-  '.svg': 'image/svg+xml',
-  '.zip': 'application/zip',
-}
+const siteURL = useSiteArchive()
+let site: string
+test.beforeEach(() => {
+  site = siteURL()
+})
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true })
 async function exported(page: Page, format: string) {
   await button(page, format).click()
@@ -26,23 +18,6 @@ async function exported(page: Page, format: string) {
   )
   return readFileSync(await download.path())
 }
-test.beforeEach(async ({ context }) => {
-  await context.route('**/*', async (route) => {
-    const req = route.request()
-    const { origin, pathname, search } = new URL(req.url())
-    if (origin !== site || req.method() !== 'GET' || search)
-      throw Error('Unexpected request during local export')
-    const key = pathname.slice(1) + (pathname.endsWith('/') ? 'index.html' : '')
-    const data = files[key] ?? files[key + '.html']
-    await route.fulfill({
-      status: data ? 200 : 404,
-      body: Buffer.from(data || files['404.html']),
-      contentType: types[extname(key)] || 'text/html',
-      headers: { 'content-security-policy': csp, 'x-content-type-options': 'nosniff' },
-    })
-  })
-})
-
 test('homepage connects to the converter, full exporter and instructions', async ({ page }) => {
   for (const [label, path] of [
     ['Convert a file', '/convert/'],

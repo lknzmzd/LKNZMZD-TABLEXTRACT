@@ -1,64 +1,19 @@
 import { test, expect, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
-import { extname } from 'node:path'
-import { createServer, type Server } from 'node:http'
+import { useSiteArchive } from './site-archive'
 import { strFromU8, unzipSync } from 'fflate'
 import { createHash } from 'node:crypto'
 
-let origin = process.env.SITE_TEST_ORIGIN || ''
-let server: Server | undefined
+const siteURL = useSiteArchive()
+let origin: string
+test.beforeEach(() => {
+  origin = siteURL()
+})
 const version = JSON.parse(readFileSync('public/manifest.json', 'utf8')).version
 const { storeId } = JSON.parse(readFileSync('website/links.json', 'utf8'))
 const name = 'TableXtract-' + version + '-Chrome.zip'
 const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex')
 
-// Serve only entries from the deployment archive in CI. Use SITE_TEST_ORIGIN
-// to run the same checks against a real Pages preview with its own headers.
-test.beforeAll(async () => {
-  if (origin) return
-  const files = unzipSync(readFileSync('release/TableXtract-Cloudflare.zip'))
-  const headers = Object.fromEntries(
-    strFromU8(files['_headers'])
-      .split('\n\n')[0]
-      .split('\n')
-      .slice(1)
-      .map((line) => line.trim().split(': ')),
-  )
-  const types: Record<string, string> = {
-    '.html': 'text/html; charset=utf-8',
-    '.css': 'text/css',
-    '.js': 'text/javascript',
-    '.woff2': 'font/woff2',
-    '.svg': 'image/svg+xml',
-    '.zip': 'application/zip',
-  }
-  server = createServer((req, res) => {
-    const path = new URL(req.url!, 'http://localhost').pathname.slice(1) || 'index.html'
-    const key = extname(path) ? path : path + '.html'
-    const found = Object.hasOwn(files, key) && key !== '404.html'
-    const file = found ? key : '404.html'
-    res.writeHead(found ? 200 : 404, {
-      ...headers,
-      'Content-Type': types[extname(file)] || 'text/plain',
-    })
-    res.end(files[file])
-  })
-  await new Promise<void>((ready) => server!.listen(0, '127.0.0.1', ready))
-  const address = server.address()
-  if (!address || typeof address === 'string') throw Error('Could not start website tests')
-  origin = 'http://127.0.0.1:' + address.port
-})
-test.afterAll(() => {
-  server?.close()
-})
-test.beforeEach(async ({ page }) => {
-  await page.route('**/*', async (route) => {
-    const url = new URL(route.request().url())
-    expect(url.origin).toBe(origin)
-    expect(route.request().method()).toBe('GET')
-    await route.continue()
-  })
-})
 async function download(page: Page, label: string) {
   const wait = page.waitForEvent('download')
   await page.getByRole('button', { name: 'Download ' + label, exact: true }).click()
