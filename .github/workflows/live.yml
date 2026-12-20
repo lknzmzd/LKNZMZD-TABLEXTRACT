@@ -1,0 +1,46 @@
+name: Check packaged extension on live tables
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'downloads/TableXtract-*-Chrome.zip'
+      - '.github/workflows/live.yml'
+      - 'tests/live.mjs'
+      - 'tests/verify-live.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: python3 -m pip install openpyxl==3.1.5
+      - run: npx playwright install --with-deps chromium --no-shell
+      - name: Verify the exact download before loading the extension
+        run: |
+          sha256sum --check downloads/SHA256SUMS
+          version=$(node -p "require('./package.json').version")
+          mkdir -p release
+          cp "downloads/TableXtract-$version-Chrome.zip" release/TableXtract-Chrome.zip
+      - name: Test the toolbar, table picker, downloads and row selection
+        run: npm run test:live
+      - name: Keep the test summary without source tables or downloads
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: tablextract-live-summary
+          path: test-results/live/results.json
+          if-no-files-found: warn
+          retention-days: 14

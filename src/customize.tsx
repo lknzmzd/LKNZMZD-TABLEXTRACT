@@ -29,15 +29,49 @@ export function Customize({
   const [excluded, omit] = useState(value.excluded)
   const [filename, rename] = useState(value.filename)
   const [limit, setLimit] = useState(100)
-  const labels = useMemo(() => columnLabels(input, input.headerRows || Number(first)), [input, first])
-  const result = useMemo(
-    () => prepare(input, options, first, { query, excluded }),
-    [input, options, first, query, excluded],
-  )
-  const rows = result.rows.length - result.headerRows
-  const noMatches = !!query.trim() && !rows
+  const [range, setRange] = useState(value.range ?? '')
+  const [depth, setDepth] = useState(value.headerCount === undefined ? '' : String(value.headerCount))
+  const [unique, setUnique] = useState(!!value.unique)
+  const [find, setFind] = useState('')
+  const headerCount = depth.trim() === '' ? undefined : /^\d+$/.test(depth.trim()) ? Number(depth) : NaN
+  const auto = input.headerRows || Number(first)
+  const validDepth =
+    headerCount !== undefined &&
+    Number.isSafeInteger(headerCount) &&
+    headerCount >= 0 &&
+    headerCount <= input.rows.length
+  const headers = validDepth ? headerCount : auto
+  const labels = useMemo(() => columnLabels(input, headers), [input, headers])
+  const visible = useMemo(() => {
+    const word = find.trim().normalize('NFC').toLowerCase()
+    return labels
+      .map((label, i) => ({ label, i }))
+      .filter(
+        ({ label, i }) =>
+          !word ||
+          label.normalize('NFC').toLowerCase().includes(word) ||
+          letters(i).toLowerCase() === word,
+      )
+  }, [labels, find])
+  const result = useMemo(() => {
+    try {
+      const data = prepare(input, options, first, { query, excluded, range, unique, headerCount })
+      return { data, error: '' }
+    } catch (e) {
+      return { error: e instanceof Error ? e.message : 'Review your selection.' }
+    }
+  }, [input, options, first, query, excluded, range, unique, headerCount])
+  const rows = result.data ? result.data.rows.length - result.data.headerRows : 0
+  const noMatches = !!result.error || (!!(query.trim() || range.trim()) && !rows)
   const remaining = input.width - excluded.size
-  const next = { query: query.trim(), excluded, filename: filename.trim() }
+  const next = {
+    query: query.trim(),
+    excluded,
+    filename: filename.trim(),
+    range: range.trim(),
+    unique,
+    headerCount,
+  }
   function toggle(index: number) {
     const changed = new Set(excluded)
     if (changed.has(index)) changed.delete(index)
@@ -48,6 +82,11 @@ export function Customize({
     search('')
     omit(initial.excluded)
     rename('')
+    setRange('')
+    setDepth('')
+    setUnique(false)
+    setFind('')
+    setLimit(100)
   }
   return (
     <>
@@ -76,14 +115,56 @@ export function Customize({
               />
             </span>
           </label>
+          <div className="ranges">
+            <label className="field">
+              Data rows
+              <span className="entry">
+                <input
+                  aria-label="Data rows"
+                  value={range}
+                  maxLength={512}
+                  autoComplete="off"
+                  placeholder="All rows or 1-3, 5"
+                  onChange={(e) => setRange(e.target.value)}
+                />
+              </span>
+            </label>
+            <label className="field">
+              Header rows
+              <span className="entry">
+                <input
+                  aria-label="Header rows"
+                  value={depth}
+                  maxLength={6}
+                  autoComplete="off"
+                  inputMode="numeric"
+                  placeholder={'Auto (' + auto + ')'}
+                  onChange={(e) => setDepth(e.target.value)}
+                />
+              </span>
+            </label>
+          </div>
+          <p>
+            {input.rows.length - headers} source {input.rows.length - headers === 1 ? 'row' : 'rows'}.
+            Numbering starts after headers, before filtering.
+          </p>
+          <label className="distinct">
+            <input type="checkbox" checked={unique} onChange={(e) => setUnique(e.target.checked)} />
+            Remove duplicate rows
+          </label>
           <p className={noMatches ? 'no-match' : ''} role="status">
             {noMatches
-              ? 'No matching rows. Change your search or selected columns.'
+              ? result.error || 'No matching rows. Change your search or selected columns.'
               : rows.toLocaleString('en-US') +
                 (rows === 1 ? ' data row' : ' data rows') +
                 ' · ' +
                 remaining.toLocaleString('en-US') +
-                (remaining === 1 ? ' column' : ' columns')}
+                (remaining === 1 ? ' column' : ' columns') +
+                (unique
+                  ? ' · ' +
+                    (result.data?.duplicatesRemoved ?? 0) +
+                    (result.data?.duplicatesRemoved === 1 ? ' duplicate removed' : ' duplicates removed')
+                  : '')}
           </p>
         </div>
         <div>
@@ -98,8 +179,25 @@ export function Customize({
               Select all
             </button>
           </div>
+          {input.width >= 5 && (
+            <span className="entry column-search">
+              <Search />
+              <input
+                aria-label="Find columns"
+                type="search"
+                autoComplete="off"
+                value={find}
+                onChange={(e) => {
+                  setFind(e.target.value)
+                  setLimit(100)
+                }}
+                placeholder="Find columns by heading or letter"
+              />
+            </span>
+          )}
           <div className="column-list" role="group" aria-label="Export columns">
-            {labels.slice(0, limit).map((label, i) => (
+            {!visible.length && <p className="no-columns">No columns found. Try a different heading.</p>}
+            {visible.slice(0, limit).map(({ label, i }) => (
               <div key={i}>
                 <label title={label.slice(0, 300)}>
                   <input
@@ -121,7 +219,7 @@ export function Customize({
                 </button>
               </div>
             ))}
-            {limit < input.width && (
+            {limit < visible.length && (
               <button className="link more" onClick={() => setLimit((n) => n + 100)}>
                 Show more columns
               </button>
@@ -146,7 +244,8 @@ export function Customize({
           <p className="name-example">{downloadName(title, filename, options.format, multi)}</p>
         </div>
         <p>
-          Row and column choices apply to this table only. Other Excel worksheets keep their own data.
+          Duplicate checks keep the first exact match across selected columns. These choices apply to the
+          current table only.
         </p>
       </div>
       <footer>

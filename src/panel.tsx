@@ -68,7 +68,14 @@ export function Panel({
   const [picker, setPicker] = useState<Candidate[] | null>(null)
   const [editing, setEditing] = useState(false)
   const [custom, setCustom] = useState<Custom>(initial)
-  const customized = !!(custom.query || custom.excluded.size || custom.filename)
+  const customized = !!(
+    custom.query ||
+    custom.excluded.size ||
+    custom.filename ||
+    custom.unique ||
+    custom.range ||
+    custom.headerCount !== undefined
+  )
   const editButton = useRef<HTMLButtonElement>(null)
   const finishEdit = (changes?: Custom) => {
     if (changes) {
@@ -235,7 +242,8 @@ export function Panel({
   }
   const multiple = options.format === 'xlsx' && extras.length > 0
   const labels = worksheetNames(sheets.map((s) => s.name))
-  const disabled = busy || !grid?.rows.length || (!!custom.query && !dataRows)
+  const noRows = !!(custom.query || custom.range) && !dataRows
+  const disabled = busy || !grid?.rows.length || noRows
   async function run(copy: boolean) {
     if (!grid || !current || disabled) return
     setBusy(true)
@@ -276,7 +284,8 @@ export function Panel({
     { k: 'clean', name: 'Clean whitespace', Icon: Space },
     { k: 'skipEmpty', name: 'Remove empty rows', Icon: TableRowsSplit },
   ] as const
-  const hasHeader = !!(read.grid?.headerRows || first)
+  const hasHeader = !!(custom.headerCount ?? (read.grid?.headerRows || first))
+  const firstToggle = custom.headerCount === undefined && !read.grid?.headerRows && !custom.range
   const isFlat = options.format === 'csv' || options.format === 'tsv'
   const structured = options.format === 'json' && options.structured
   return (
@@ -429,7 +438,7 @@ export function Panel({
                         className={'link edit-selection' + (customized ? ' active' : '')}
                         ref={editButton}
                         aria-label="Customize export"
-                        title="Filter rows, choose columns and name the file"
+                        title="Choose rows, headers, columns and file name"
                         onClick={() => {
                           setShowPresets(false)
                           setMessage(undefined)
@@ -453,6 +462,9 @@ export function Panel({
                     <div className="active-summary">
                       <span>
                         {[
+                          custom.range && 'Rows ' + custom.range,
+                          custom.unique && count(grid.duplicatesRemoved ?? 0, 'duplicate') + ' removed',
+                          custom.headerCount !== undefined && count(custom.headerCount, 'header row'),
                           custom.query && 'Contains “' + custom.query + '”',
                           custom.excluded.size ? count(custom.excluded.size, 'column') + ' hidden' : '',
                           custom.filename &&
@@ -472,7 +484,7 @@ export function Panel({
                       </button>
                     </div>
                   )}
-                  {custom.query && !dataRows ? (
+                  {noRows ? (
                     <div className="empty" role="status">
                       No rows match. Adjust your filters or reset the selection.
                     </div>
@@ -487,6 +499,9 @@ export function Panel({
                         options.headers,
                         first,
                         custom.query,
+                        custom.range,
+                        custom.unique,
+                        custom.headerCount,
                         [...custom.excluded],
                       ])}
                     />
@@ -523,7 +538,7 @@ export function Panel({
                                   onClick={() => {
                                     setOptions(defaults)
                                     setShowPresets(false)
-                                    setFirst(false)
+                                    if (!custom.range) setFirst(false)
                                     notice('Default settings restored')
                                   }}
                                 >
@@ -599,16 +614,22 @@ export function Panel({
                           key={k}
                           className="option"
                           role="switch"
+                          disabled={k === 'headers' && !hasHeader && !firstToggle}
+                          title={
+                            k === 'headers' && !hasHeader && !firstToggle
+                              ? 'Set header rows in Customize'
+                              : undefined
+                          }
                           aria-checked={k === 'headers' && !hasHeader ? false : options[k]}
                           onClick={() => {
-                            if (k === 'headers' && !read.grid?.headerRows) {
+                            if (k === 'headers' && firstToggle) {
                               setFirst(!first)
                               change({ headers: true })
                             } else change({ [k]: !options[k] })
                           }}
                         >
                           <Icon />
-                          {k === 'headers' && !read.grid?.headerRows ? 'Use first row as header' : name}
+                          {k === 'headers' && firstToggle ? 'Use first row as header' : name}
                           <span className="switch" />
                         </button>
                       ))}

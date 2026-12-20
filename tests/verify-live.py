@@ -72,6 +72,11 @@ for ext, delimiter in checks:
                            delimiter=delimiter, strict=True))
     compare(ext, data, [[as_text(v) for v in row] for row in flat])
 
+if meta["id"] == "mars":
+    with (base / "range.csv").open(encoding="utf-8-sig", newline="") as selected:
+        compare("range with two headers", list(csv.reader(selected, delimiter=";", strict=True)),
+                [[as_text(v) for v in row] for row in flat[:h] + [flat[h + 1]]])
+
 book_path = base / "export.xlsx"
 with zipfile.ZipFile(book_path) as z:
     assert z.testzip() is None

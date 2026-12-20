@@ -23,6 +23,8 @@ export type Grid = {
   width: number
   headerRows: number
   merges: Merge[]
+  duplicatesRemoved?: number
+  sourceNumbers?: number[]
 }
 export const LIMIT = 250_000
 export const MAX_TEXT = 12_000_000
@@ -85,6 +87,44 @@ export function layout(source: SourceRow[], onMissingColumn?: () => void): Grid 
 export interface Selection {
   query: string
   excluded: ReadonlySet<number>
+  range?: string
+  headerCount?: number
+  unique?: boolean
+}
+
+// Ranges use the source's data row numbers, before cleanup, search or de-duplication.
+// Merging the intervals bounds work even if many ranges overlap.
+export function rowMask(value: string, total: number): Uint8Array | undefined {
+  if (!value.trim()) return undefined
+  if (value.length > 512) throw Error('Use a shorter row selection.')
+  const ranges = value
+    .split(',')
+    .map((part) => {
+      const m = /^\s*(\d+)\s*(?:[-–]\s*(\d+)\s*)?$/.exec(part)
+      if (!m) throw Error('Use row numbers or ranges, for example 1-3, 5.')
+      const start = Number(m[1]),
+        end = Number(m[2] ?? m[1])
+      if (!total) throw Error('There are no data rows after the headers.')
+      if (start < 1 || start > total || end < 1 || end > total)
+        throw Error('Choose row numbers from 1 to ' + total + '.')
+      if (end < start) throw Error('Start each range with the smaller row number.')
+      return { start: start - 1, end }
+    })
+    .sort((a, b) => a.start - b.start)
+  const mask = new Uint8Array(total)
+  let filled = 0
+  for (const { start, end } of ranges) {
+    if (end > filled) mask.fill(1, Math.max(start, filled), end)
+    filled = Math.max(end, filled)
+  }
+  return mask
+}
+
+export function headerDepth(input: Grid, first: boolean, override?: number) {
+  const n = override ?? (input.headerRows || Number(first))
+  if (!Number.isSafeInteger(n) || n < 0 || n > input.rows.length)
+    throw Error('Header rows must be between 0 and ' + input.rows.length + '.')
+  return n
 }
 
 export function prepare(input: Grid, opts: Options, firstAsHeader = false, selection?: Selection): Grid {
@@ -95,11 +135,20 @@ export function prepare(input: Grid, opts: Options, firstAsHeader = false, selec
   for (let c = 0; c < input.width; c++) columns.push(columns[c] + Number(!omit?.has(c)))
   const width = columns[input.width]
   if (!width) throw new Error('Choose at least one column.')
-  const headers = input.headerRows || (firstAsHeader ? 1 : 0)
+  const headers = headerDepth(input, firstAsHeader, selection?.headerCount)
+  const range = rowMask(selection?.range ?? '', input.rows.length - headers)
+  const unique = selection?.unique ? new Set<string>() : undefined
+  let duplicatesRemoved = 0
+  const sourceNumbers: number[] | undefined =
+    range || needle || unique || opts.skipEmpty ? [] : undefined
   const rows: string[][] = []
   const counts = [0]
   let headerRows = 0
   for (const [i, raw] of input.rows.entries()) {
+    if (i >= headers && range && !range[i - headers]) {
+      counts.push(rows.length)
+      continue
+    }
     const chosen = omit?.size ? raw.filter((_, c) => !omit.has(c)) : raw
     const row = opts.clean ? chosen.map((s) => s.replace(/\s+/gu, ' ').trim()) : chosen
     const heading = i < headers
@@ -107,8 +156,16 @@ export function prepare(input: Grid, opts: Options, firstAsHeader = false, selec
       ? opts.headers
       : !needle || row.some((s) => s.normalize('NFC').toLowerCase().includes(needle))
     if (matches && (!opts.skipEmpty || row.some((s) => s.trim()))) {
-      rows.push(row)
-      if (heading) headerRows++
+      // Exact, case-sensitive equality on the exported columns. JSON encoding avoids
+      // collisions between rows that contain literal tabs, delimiters or newlines.
+      const key = !heading && unique ? JSON.stringify(row) : undefined
+      if (key !== undefined && unique?.has(key)) duplicatesRemoved++
+      else {
+        if (key !== undefined) unique?.add(key)
+        rows.push(row)
+        if (!heading) sourceNumbers?.push(i - headers + 1)
+        if (heading) headerRows++
+      }
     }
     counts.push(rows.length)
   }
@@ -120,7 +177,14 @@ export function prepare(input: Grid, opts: Options, firstAsHeader = false, selec
     const span = columns[m.column + m.width] - column
     if (height * span > 1) merges.push({ row, height, column, width: span })
   }
-  return { rows, width, headerRows, merges }
+  return {
+    rows,
+    width,
+    headerRows,
+    merges,
+    ...(unique ? { duplicatesRemoved } : {}),
+    ...(sourceNumbers ? { sourceNumbers } : {}),
+  }
 }
 
 export function mergeMap(grid: Grid) {

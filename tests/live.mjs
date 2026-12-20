@@ -318,6 +318,19 @@ async function testCase(context, browserSession, extension, action, tc) {
       await save('CSV', 'csv', 'selection')
       assert.equal(downloads.selection.name, 'selected-rows.csv')
     }
+    if (tc.id === 'mars') {
+      // Keep just the second data row while preserving both merged heading levels.
+      await click('[aria-label="Customize export"]')
+      await click('input[aria-label="Header rows"]')
+      await page.keyboard.type('2')
+      await click('input[aria-label="Data rows"]')
+      await page.keyboard.type('2')
+      await click('.distinct input')
+      await click('footer .primary')
+      await expect.poll(() => read('.preview .light')).toBe('1 row · 5 columns')
+      await expect.poll(() => read('.preview td.index')).toBe('2')
+      await save('CSV', 'csv', 'range')
+    }
     await activate()
     await expect(host).toHaveCount(0)
     assert.deepEqual(await capture(), source)

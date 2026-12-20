@@ -5,11 +5,23 @@ import { type Grid, mergeMap } from './grid'
 export function Preview({ grid, wide }: { grid: Grid; wide: boolean }) {
   const map = useMemo(() => mergeMap(grid), [grid])
   const [page, setPage] = useState(0)
-  const size = Math.max(1, Math.min(100, Math.floor(6000 / grid.width)))
-  const pages = Math.ceil(grid.rows.length / size)
-  const start = Math.min(page, pages - 1) * size
+  const capacity = Math.max(1, Math.min(100, Math.floor(6000 / grid.width)))
+  // Repeat ordinary column headings on later preview pages without adding them to exports.
+  // Very tall headings and spans crossing the header boundary keep their original sequence.
+  const repeated =
+    grid.headerRows < capacity &&
+    grid.headerRows <= 10 &&
+    !grid.merges.some((m) => m.row < grid.headerRows && m.row + m.height > grid.headerRows)
+      ? grid.headerRows
+      : 0
+  const size = capacity - repeated
+  const pages = Math.max(1, Math.ceil((grid.rows.length - repeated) / size))
+  const start = repeated + Math.min(page, pages - 1) * size
   const stop = Math.min(start + size, grid.rows.length)
   if (!grid.rows.length) return <div className="empty">No rows left. Check your cleanup options.</div>
+  const indexes = Array.from({ length: repeated + stop - start }, (_, i) =>
+    i < repeated ? i : start + i - repeated,
+  )
   // If a page starts inside a merge, show its value again on the first visible row.
   const clipped = new Map<number, { height: number; width: number }>()
   if (start > 0)
@@ -22,16 +34,18 @@ export function Preview({ grid, wide }: { grid: Grid; wide: boolean }) {
       <div className="scroll" key={start} tabIndex={0} role="region" aria-label="Table preview">
         <table>
           <tbody>
-            {grid.rows.slice(start, stop).map((row, idx) => {
-              const r = start + idx
+            {indexes.map((r) => {
+              const row = grid.rows[r]
               const Cell = r < grid.headerRows ? 'th' : 'td'
               return (
                 <tr key={r}>
                   <Cell className="index" aria-hidden="true">
-                    {r < grid.headerRows ? '#' : r + 1 - grid.headerRows}
+                    {r < grid.headerRows
+                      ? '#'
+                      : (grid.sourceNumbers?.[r - grid.headerRows] ?? r + 1 - grid.headerRows)}
                   </Cell>
                   {row.map((v, c) => {
-                    const m = (idx === 0 ? clipped.get(c) : undefined) ?? map.get(r * grid.width + c)
+                    const m = (r === start ? clipped.get(c) : undefined) ?? map.get(r * grid.width + c)
                     if (m === null) return null
                     return (
                       <Cell
@@ -52,10 +66,10 @@ export function Preview({ grid, wide }: { grid: Grid; wide: boolean }) {
       </div>
       {pages > 1 && (
         <div className="pagebar">
-          Rows {start + 1}–{stop} of {grid.rows.length}
+          Page {page + 1} of {pages}
           <button
             className="icon"
-            disabled={!start}
+            disabled={!page}
             onClick={() => setPage(page - 1)}
             aria-label="Previous rows"
           >

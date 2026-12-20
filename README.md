@@ -1,12 +1,22 @@
 # LKNZMZD TableXtract
 
-Version 1.2.0 · Chrome Manifest V3 · Local processing
+Version 1.3.0 · Chrome Manifest V3 · Local processing
 
 Select a table on a webpage, inspect its rows and columns, and export a snapshot to Excel, CSV, JSON or TSV. All runtime code, icons and fonts ship in the package.
 
-[Download for Chrome](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.2.0-Chrome.zip) · [Download offline demo](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.2.0-Demo.html) · [Chrome test report](CHROME-TESTS.md) · [Privacy](PRIVACY.md)
+[Download for Chrome](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.0-Chrome.zip) · [Download offline demo](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.0-Demo.html) · [Verification](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/actions) · [Earlier 1.2.0 report](CHROME-TESTS.md) · [Privacy](PRIVACY.md)
 
-## New in 1.2.0
+## New in 1.3.0
+
+- **Data rows** accepts one-based ranges such as `2-4, 7`. The first row after the headings is row 1. Ranges refer to the captured table before search, whitespace cleanup or duplicate removal. Overlaps count once, and source order is preserved. The preview keeps the original row numbers.
+- **Header rows** lets you override detection. Leave it empty for automatic detection, type `0` for no headings or enter the number of heading rows. The setting controls Excel freeze panes and JSON keys. When a range is active, change the heading count inside Customize to keep the numbering consistent.
+- **Remove duplicate rows** keeps the first exact match across the selected columns after cleanup and filtering. Comparison is case sensitive. Check the removal count before applying changes. Omitting an ID column can make previously distinct records match.
+- **Find columns** locates a heading or column letter on tables with five or more columns. Search changes only the list you see. Checkboxes still determine which columns you export.
+- Long previews repeat ordinary column headings on later pages. Export files contain only one copy. Very tall headings and merges crossing into the data rows use continuous pagination.
+
+Try **Equipment inventory → Customize** in the demo. Enter `2-4, 6`, keep only **Status**, and turn on **Remove duplicate rows**. The preview will keep Online, Service and Offline from rows 2, 3 and 6.
+
+## Customize an export
 
 Open **Customize** beside the preview to filter rows, choose columns and set the file name. For example, in the offline demo, select **Equipment inventory**, filter by `AGV-` and clear **Zone** and **Status**. Apply the changes to see the two matching rows with ID, equipment and units.
 
@@ -14,11 +24,11 @@ Open **Customize** beside the preview to filter rows, choose columns and set the
 - **Apply changes** updates the preview, all four download formats and **Copy TSV**. Merged cells shrink to fit the retained rows and columns. For multi-sheet Excel, the filter applies to the first sheet only.
 - Leave the name blank for an automatic name. The extension adds the selected format suffix and replaces unsupported filename characters.
 - **Cancel** or Escape discards edits. Cancelling the table picker also keeps the current settings and extra worksheets. Switch tables or rescan to start with a fresh selection. Use **Reset** under the preview heading to remove only the custom settings.
-- Search text, column choices and file names stay in memory while the panel is open. Named presets never store them.
+- Row and column choices, search text, heading depth, duplicate removal and file names stay in memory while the panel is open. Named presets never store them.
 
 ## Quick start
 
-1. Download **TableXtract-1.2.0-Chrome.zip** from the link above and extract it to a folder you can leave in place.
+1. Download **TableXtract-1.3.0-Chrome.zip** from the link above and extract it to a folder you can leave in place.
 2. Open `chrome://extensions` in desktop Chrome. Turn on **Developer mode**, click **Load unpacked** and select the extracted directory containing `manifest.json`.
 3. Visit a regular webpage with a table. Click **LKNZMZD TableXtract** in the Extensions menu. Pin it for quicker access.
 4. Choose a table from the list or click **Pick on page**. Click the table, or use arrow keys and Enter. Esc cancels the picker.
@@ -31,7 +41,7 @@ For a quick trial, open the downloaded **TableXtract demo HTML** in a browser. I
 
 ## Saving more than one table
 
-Select **Excel → Add worksheets** when the page contains more than one supported table. The current table is always first. Check each extra table to capture its rows. The number of rows and columns appears beside it. Use **Download 2 sheets** (or the selected count) to export, or **Preview** to return to the main panel. The same cleanup and header inclusion choices apply across sheets. Only the main table uses a manual first-row header override. Each additional table uses its own detected headings.
+Select **Excel → Add worksheets** when the page contains more than one supported table. The current table is always first. Check each extra table to capture its rows. The number of rows and columns appears beside it. Use **Download 2 sheets** (or the selected count) to export, or **Preview** to return to the main panel. The same cleanup and header inclusion choices apply across sheets. Custom ranges, header overrides, column selections and duplicate checks apply only to the main table. Each additional table uses its own detected headings.
 
 The selection is temporary. Switching source tables or rescanning clears the additional worksheets. CSV, JSON, TSV and the clipboard always use only the table in the main preview. A workbook contains up to 25 sheets, subject to the combined table size limits below. Worksheet titles are shortened and disambiguated for Excel when needed.
 
@@ -52,7 +62,7 @@ CSV, TSV and clipboard text prefix likely formulas with an apostrophe to reduce 
 - **Clean whitespace** trims and collapses whitespace, including embedded line breaks. It starts off.
 - **Remove empty rows** drops all-blank rows and recalculates affected ranges. It starts off.
 - **Presets** saves up to 20 named combinations of export format, JSON layout, CSV separator, header inclusion and cleanup options. First-row interpretation stays specific to the current selection. Choose the trash icon to delete a preset.
-- The panel previews a page of rows at a time. Export includes all captured rows that pass the selected options, even if they are outside the preview.
+- The panel previews one page of rows at a time. Export includes all captured rows that pass the selected options, even if they are outside the preview.
 
 ## Supported sources and limits
 
@@ -97,6 +107,11 @@ npm run test:live
 
 Set `PYTHON` if Python is installed under another name. For a visible Chrome window, set `HEADED=1`. Set `FULL_CHROMIUM_PATH` to a recent Google Chrome for Testing executable to run against a specific version. The suite needs Chrome's `Extensions.triggerAction` support. If an outbound proxy is required, set `TEST_PROXY` to its URL.
 
-The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The separate desktop check in the release report clicks the pinned icon on a dedicated Linux display.
+The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The archived 1.2.0 desktop report describes a separate native pointer check. The current live workflow activates the toolbar action using Chrome’s extension test command.
 
-Each case saves the source cells, span information, downloaded files and a result record under `test-results/live/`. The checker reads the files independently, compares every cell in source order, checks record keys, and verifies workbook merges and frozen headers. The two tables with spans also exercise Grid JSON. The sortable example checks a filtered export with an omitted column and a custom name. The sorted example tests a two-sheet workbook, and the production table tests CSV with a semicolon delimiter. To repeat one case, use `npm run test:live -- mars`. Other case IDs are `sort`, `posters`, `iana`, `wiki` and `hours`.
+Each case saves the source cells, span information, downloaded files and a result record under `test-results/live/`. The checker reads the files independently, compares every cell in source order, checks record keys, and verifies workbook merges and frozen headers. The two tables with spans also exercise Grid JSON. The sortable example checks a filtered export with an omitted column and a custom name. The sorted example tests a two-sheet workbook, and the production table tests semicolon CSV and an additional selection of the second row beneath two heading levels. To repeat one case, use `npm run test:live -- mars`. Other case IDs are `sort`, `posters`, `iana`, `wiki` and `hours`.
+
+
+## Download verification
+
+Run `sha256sum --check downloads/SHA256SUMS` from the repository root to verify the versioned downloads. The main workflow runs unit, browser and unpacked extension tests. A separate workflow loads the published ZIP in a temporary browser profile and exercises six tables on five external pages. Its summary excludes source tables and exported files. External site availability and page changes can affect this workflow.

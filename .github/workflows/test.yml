@@ -5,19 +5,23 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
+      - run: sha256sum --check downloads/SHA256SUMS
       - run: npm ci
       - run: npm test
       - run: npm run package
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:extension
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: tablextract
           path: |

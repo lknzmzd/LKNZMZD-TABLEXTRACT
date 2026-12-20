@@ -264,3 +264,105 @@ describe('custom export selection', () => {
     expect(downloadName('Orders', 'Product list', 'xlsx', true)).toEqual('Product-list.xlsx')
   })
 })
+
+describe('Row ranges, header depth and duplicates', () => {
+  const base = { query: '', excluded: new Set<number>() }
+  const source = simple(
+    ['ID', 'Name'],
+    ['1', 'Blue'],
+    ['2', 'Red'],
+    ['3', 'Blue'],
+    ['4', 'Green'],
+    ['5', 'Blue'],
+  )
+  it('unions overlapping and repeated ranges, keeping original order and source indices', () => {
+    const chosen = prepare(source, defaults, false, { ...base, range: ' 5, 1-2, 2–3, 5 ' })
+    expect(chosen.rows.map((row) => row[0])).toEqual(['ID', '1', '2', '3', '5'])
+    expect(chosen.sourceNumbers).toEqual([1, 2, 3, 5])
+  })
+  it('checks bounds, syntax and reversed ranges before applying', () => {
+    for (const range of [
+      '0',
+      '5,',
+      '1.2',
+      '2-1',
+      '1-6',
+      '0-2',
+      '-1',
+      '1-',
+      '1e3',
+      '1--3',
+      '1-4000000000000',
+    ]) {
+      expect(() => prepare(source, defaults, false, { ...base, range })).toThrow()
+    }
+    for (const headerCount of [-1, 8, 2.1, NaN])
+      expect(() => prepare(source, defaults, false, { ...base, headerCount })).toThrow()
+  })
+  it('interprets data row numbers before omitted headers and text search', () => {
+    const out = prepare(source, { ...defaults, headers: false }, false, {
+      ...base,
+      query: 'blue',
+      range: '2-4',
+    })
+    expect(out.rows).toEqual([['3', 'Blue']])
+    expect(out.headerRows).toBe(0)
+    expect(out.sourceNumbers).toEqual([3])
+  })
+  it('drops exact duplicate rows after column selection and never drops headings', () => {
+    const out = prepare(source, defaults, false, { ...base, unique: true, excluded: new Set([0]) })
+    expect(out.rows).toEqual([['Name'], ['Blue'], ['Red'], ['Green']])
+    expect(out.duplicatesRemoved).toBe(2)
+    expect(out.sourceNumbers).toEqual([1, 2, 4])
+    expect(prepare(source, defaults, false, { ...base, unique: true }).duplicatesRemoved).toBe(0)
+    expect(source.rows).toHaveLength(6)
+  })
+  it('uses the cleaned row, respects case and avoids tab-separated key collisions', () => {
+    const data = simple(
+      ['A', 'B'],
+      ['a\tb', 'c'],
+      ['a', 'b\tc'],
+      ['AB', 'c'],
+      ['ab', 'c'],
+      ['  AB  ', 'c'],
+    )
+    expect(prepare(data, defaults, false, { ...base, unique: true }).duplicatesRemoved).toBe(0)
+    expect(
+      prepare(data, { ...defaults, clean: true }, false, { ...base, unique: true }).duplicatesRemoved,
+    ).toBe(1)
+  })
+  it('keeps new merge anchors when original rows and columns are removed', () => {
+    const merged = layout([
+      { heading: true, cells: [{ value: 'Section', across: 2 }, { value: 'Item' }] },
+      { heading: false, cells: [{ value: 'A', down: 4, across: 2 }, { value: 'a' }] },
+      { heading: false, cells: [{ value: 'b' }] },
+      { heading: false, cells: [{ value: 'b' }] },
+      { heading: false, cells: [{ value: 'c' }] },
+    ])
+    const out = prepare(merged, defaults, false, {
+      ...base,
+      range: '2-4',
+      unique: true,
+      excluded: new Set([0]),
+    })
+    expect(out.merges.map(a1)).toEqual(['A2:A3'])
+    expect(JSON.parse(jsonText(out, true)).rows).toEqual([
+      ['Section', 'Item'],
+      ['A', 'b'],
+      [null, 'c'],
+    ])
+    expect(out.sourceNumbers).toEqual([2, 4])
+  })
+  it('supports zero or multiple custom header rows in JSON and Excel', async () => {
+    const unmarked = { ...g, headerRows: 0 }
+    const two = prepare(unmarked, defaults, false, { ...base, headerCount: 2, range: '2' })
+    expect(JSON.parse(jsonText(two, false))).toEqual([
+      { ID: '001', 'Quantity / In': '7', 'Quantity / Out': '22' },
+    ])
+    expect(two.merges.map(a1)).toEqual(['A1:A2', 'B1:C1'])
+    const book = unzipSync(new Uint8Array(await createFile(two, defaults).arrayBuffer()))
+    expect(strFromU8(book['xl/worksheets/sheet1.xml'])).toContain('topLeftCell="A3"')
+    const zero = prepare(source, defaults, false, { ...base, headerCount: 0, range: '1' })
+    expect(JSON.parse(jsonText(zero, false))).toEqual([['ID', 'Name']])
+  })
+})

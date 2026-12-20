@@ -417,3 +417,139 @@ test('multi-sheet exports apply custom selection only to the first sheet', async
   await button(page, 'Reset').click()
   await expect(page.locator('.preview')).toContainText('6 rows · 5 columns')
 })
+
+test('range and duplicate controls keep the preview, copy and all four exports aligned', async ({
+  page,
+}) => {
+  await page.context().grantPermissions(['clipboard-write', 'clipboard-read'])
+  await page.goto(demo)
+  await button(page, 'Paste data').click()
+  await page
+    .getByLabel('Pasted data')
+    .fill(
+      'ID,City,Units,Zone,Note\n001,Baku,1,A,old\n002,Şəki,2,A,first\n003,Şəki,2,A,second\n004,Baku,1,A,omit\n005,Zürich,3,B,third',
+    )
+  await button(page, 'Use table').click()
+  await button(page, 'Customize export').click()
+  await page.getByLabel('Data rows', { exact: true }).fill('5, 2–3, 3')
+  await page.getByLabel('Find columns').fill('Note')
+  await expect(page.locator('.column-list label')).toHaveCount(1)
+  await page.getByLabel('Include column E Note').uncheck()
+  await page.getByLabel('Find columns').fill('ID')
+  await page.getByLabel('Include column A ID').uncheck()
+  await page.getByLabel('Remove duplicate rows').check()
+  await page.getByLabel('File name', { exact: true }).fill('Regional summary')
+  await expect(page.locator('.customize [role=status]')).toHaveText(
+    '2 data rows · 3 columns · 1 duplicate removed',
+  )
+  await button(page, 'Apply changes').click()
+  await expect(page.locator('.preview td.index')).toHaveText(['2', '5'])
+  await expect(page.locator('.preview')).toContainText('2 rows · 3 columns')
+  await button(page, 'Copy TSV').click()
+  await expect(page.getByText('TSV copied to clipboard')).toBeVisible()
+  const csv = 'City,Units,Zone\r\nŞəki,2,A\r\nZürich,3,B'
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r', '')).toBe(
+    csv.replaceAll(',', '\t').replaceAll('\r', ''),
+  )
+  expect((await download(page, 'CSV')).toString('utf8')).toBe('\ufeff' + csv + '\r\n')
+  expect((await download(page, 'TSV')).toString('utf8')).toBe(
+    '\ufeff' + csv.replaceAll(',', '\t') + '\r\n',
+  )
+  expect(JSON.parse((await download(page, 'JSON')).toString())).toEqual([
+    { City: 'Şəki', Units: '2', Zone: 'A' },
+    { City: 'Zürich', Units: '3', Zone: 'B' },
+  ])
+  const sheet = strFromU8(unzipSync(await download(page, 'Excel'))['xl/worksheets/sheet1.xml'])
+  expect(sheet).toContain('ref="A1:C3"')
+  expect(sheet).toContain('Şəki')
+  expect(sheet).not.toMatch(/Baku|first|third|Note|ID</)
+  await button(page, 'Presets').click()
+  await page.getByLabel('Preset name').fill('Report')
+  await button(page, 'Save').click()
+  await expect(page.getByText('Preset saved')).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(
+    /Regional summary|range|unique|Zürich|Şəki|headerCount/,
+  )
+})
+
+test('custom headings, invalid range, undo and source changes', async ({ page }) => {
+  await page.goto(demo)
+  await page.setViewportSize({ width: 360, height: 640 })
+  await button(page, 'Customize export').click()
+  const depth = page.getByLabel('Header rows', { exact: true })
+  const range = page.getByLabel('Data rows', { exact: true })
+  await depth.fill('999')
+  await expect(button(page, 'Apply changes')).toBeDisabled()
+  await expect(page.locator('.customize [role=status]')).toContainText('Header rows')
+  await depth.fill('0')
+  await range.fill('5-2')
+  await expect(button(page, 'Apply changes')).toBeDisabled()
+  await range.fill('1, 3, 7')
+  await expect(button(page, 'Apply changes')).toBeEnabled()
+  expect(
+    await page.locator('.customize').evaluate((p) => p.scrollWidth - p.clientWidth),
+  ).toBeLessThanOrEqual(1)
+  await button(page, 'Apply changes').click()
+  const rows = JSON.parse((await download(page, 'JSON')).toString())
+  expect(rows.map((r: string[]) => r[0])).toEqual(['ID', '002', '006'])
+  await button(page, 'Customize export').click()
+  await range.fill('2')
+  await button(page, 'Cancel').click()
+  await expect(page.locator('.preview')).toContainText('3 rows · 5 columns')
+  await page.getByLabel('Source table').selectOption('1')
+  await expect(page.locator('.active-summary')).toHaveCount(0)
+  await expect(page.locator('.preview th[colspan="2"]')).toHaveCount(2)
+})
+
+test('two unmarked heading rows become a structured data export', async ({ page }) => {
+  await page.goto(demo)
+  await button(page, 'Paste data').click()
+  await page.getByLabel('Pasted data').fill('ID,Inventory,Inventory\nID,In,Out\n007,3,7\n008,9,10')
+  await page.getByLabel('First row contains headers').uncheck()
+  await button(page, 'Use table').click()
+  await button(page, 'Customize export').click()
+  await page.getByLabel('Header rows', { exact: true }).fill('2')
+  await page.getByLabel('Data rows', { exact: true }).fill('2')
+  await page.getByLabel('File name', { exact: true }).fill('Two levels')
+  await button(page, 'Apply changes').click()
+  await expect(page.locator('.preview')).toContainText('1 row · 3 columns')
+  expect(JSON.parse((await download(page, 'JSON')).toString())).toEqual([
+    { ID: '008', 'Inventory / In': '9', 'Inventory / Out': '10' },
+  ])
+  const xml = strFromU8(unzipSync(await download(page, 'Excel'))['xl/worksheets/sheet1.xml'])
+  expect(xml).toContain('topLeftCell="A3"')
+  expect(xml).toContain('>008</t>')
+  await page.getByRole('switch', { name: 'Include headers' }).click()
+  expect((await download(page, 'CSV')).toString()).toBe('\ufeff008,9,10\r\n')
+})
+
+test('large previews repeat headings and clip row spans without repeating exported rows', async ({
+  page,
+}) => {
+  await page.goto(demo)
+  await page.evaluate(() => {
+    const table = document.createElement('table')
+    table.setAttribute('aria-label', 'Long grouped table')
+    table.innerHTML =
+      '<thead><tr><th>Depot</th><th>Order</th></tr></thead><tbody>' +
+      Array.from(
+        { length: 120 },
+        (_, i) =>
+          '<tr>' + (i ? '' : '<td rowspan="120">Depot A</td>') + '<td>Order ' + (i + 1) + '</td></tr>',
+      ).join('') +
+      '</tbody>'
+    document.body.prepend(table)
+  })
+  await button(page, 'Rescan page').click()
+  await page.getByLabel('Source table').selectOption({ label: 'Long grouped table' })
+  await button(page, 'Next rows').click()
+  await expect(page.locator('.preview th').last()).toHaveText('Order')
+  await expect(page.locator('.preview td[rowspan] div').first()).toHaveText('Depot A')
+  await expect(page.locator('.preview td.index').first()).toHaveText('100')
+  await expect(page.locator('.preview')).toContainText('Order 120')
+  const rows = JSON.parse((await download(page, 'JSON')).toString())
+  expect(rows).toHaveLength(120)
+  expect(rows[99]).toEqual({ Depot: 'Depot A', Order: 'Order 100' })
+  await button(page, 'Previous rows').click()
+  await expect(page.locator('.preview td.index').first()).toHaveText('1')
+})
