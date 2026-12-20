@@ -327,3 +327,93 @@ test('a blank corner can precede column groups without swallowing data rows', as
     await expect(page.getByRole('switch', { name: 'Use first row as header' })).toBeVisible()
   }
 })
+
+test('custom export matches the preview, clipboard and four downloads', async ({ page }) => {
+  await page.goto(demo)
+  await page.context().grantPermissions(['clipboard-write', 'clipboard-read'])
+  await button(page, 'Customize export').click()
+  await page.getByLabel('Filter rows').fill('AGV-')
+  await page.getByRole('checkbox', { name: 'Include column C Zone' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Include column E Status' }).uncheck()
+  await page.getByLabel('File name', { exact: true }).fill('Daily stock.csv')
+  await expect(page.getByRole('status')).toContainText('2 data rows · 3 columns')
+  await button(page, 'Apply changes').click()
+  await expect(page.locator('.preview')).toContainText('2 rows · 3 columns')
+  await expect(page.locator('.preview table')).not.toContainText('Status')
+  await button(page, 'Copy TSV').click()
+  await expect(page.getByText('TSV copied to clipboard')).toBeVisible()
+  expect((await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r', '')).toEqual(
+    'ID\tEquipment\tUnits\n004\tAGV-01\t8\n006\tAGV-02\t4',
+  )
+  const files: string[] = []
+  page.on('download', (file) => files.push(file.suggestedFilename()))
+  const csv = (await download(page, 'CSV')).toString('utf8')
+  expect(csv).toBe('\ufeffID,Equipment,Units\r\n004,AGV-01,8\r\n006,AGV-02,4\r\n')
+  expect((await download(page, 'TSV')).toString('utf8')).toBe(csv.replaceAll(',', '\t'))
+  expect(JSON.parse((await download(page, 'JSON')).toString('utf8'))).toEqual([
+    { ID: '004', Equipment: 'AGV-01', Units: '8' },
+    { ID: '006', Equipment: 'AGV-02', Units: '4' },
+  ])
+  const book = unzipSync(await download(page, 'Excel'))
+  const xml = strFromU8(book['xl/worksheets/sheet1.xml'])
+  expect(xml).toContain('ref="A1:C3"')
+  expect(xml).toContain('>006</t>')
+  expect(xml).not.toMatch(/Zone|Status|Conveyor|Forklift/)
+  expect(files).toEqual(['Daily-stock.csv', 'Daily-stock.tsv', 'Daily-stock.json', 'Daily-stock.xlsx'])
+  await button(page, 'Presets').click()
+  await page.getByLabel('Preset name').fill('Favorite')
+  await button(page, 'Save').click()
+  await expect(page.getByText('Preset saved')).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toMatch(
+    /Daily stock|AGV-|excluded|filename/,
+  )
+})
+
+test('customization supports undo, no matches, mobile and source changes', async ({ page }) => {
+  await page.goto(demo)
+  await page.setViewportSize({ width: 360, height: 660 })
+  await button(page, 'Customize export').click()
+  await page.getByLabel('Filter rows').fill('Offline')
+  await button(page, 'Keep only column B').click()
+  await expect(button(page, 'Apply changes')).toBeDisabled()
+  await expect(page.getByRole('status')).toContainText('No matching rows')
+  await expect(page.getByLabel('Include column B Equipment')).toBeDisabled()
+  await button(page, 'Select all').click()
+  await button(page, 'Apply changes').click()
+  await expect(page.locator('.preview')).toContainText('1 row · 5 columns')
+  await button(page, 'Customize export').click()
+  await button(page, 'Reset').click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.preview')).toContainText('1 row · 5 columns')
+  await button(page, 'Pick on page').click()
+  await expect(page.locator('.picker')).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.preview')).toContainText('1 row · 5 columns')
+  await page.getByLabel('Source table').selectOption('1')
+  await expect(page.locator('.preview')).toContainText('3 rows · 5 columns')
+  await expect(page.locator('.active-summary')).toHaveCount(0)
+  expect(
+    await page.locator('.panel').evaluate((p) => p.scrollWidth - p.clientWidth),
+  ).toBeLessThanOrEqual(1)
+})
+
+test('multi-sheet exports apply custom selection only to the first sheet', async ({ page }) => {
+  await page.goto(demo)
+  await button(page, 'Customize export').click()
+  await button(page, 'Keep only column B').click()
+  await page.getByLabel('Filter rows').fill('lift')
+  await button(page, 'Apply changes').click()
+  await button(page, 'Choose worksheets').click()
+  await page.getByRole('checkbox', { name: 'Include Shipments by hub' }).check()
+  await button(page, 'Preview').click()
+  await button(page, 'Pick on page').click()
+  await expect(page.locator('.picker')).toBeVisible()
+  await page.keyboard.press('Escape')
+  const file = page.waitForEvent('download')
+  await button(page, 'Download 2 sheets').click()
+  const book = unzipSync(readFileSync(await (await file).path()))
+  expect(strFromU8(book['xl/worksheets/sheet1.xml'])).toContain('ref="A1:A2"')
+  expect(strFromU8(book['xl/worksheets/sheet2.xml'])).toContain('ref="A1:E5"')
+  await button(page, 'Reset').click()
+  await expect(page.locator('.preview')).toContainText('6 rows · 5 columns')
+})

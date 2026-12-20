@@ -14,6 +14,14 @@ export function safeName(title: string) {
   return /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(clean) ? 'table-' + clean : clean
 }
 
+export function downloadName(title: string, custom: string, format: Options['format'], multi = false) {
+  const base = custom
+    .trim()
+    .replace(/\.(xlsx|csv|json|tsv)$/i, '')
+    .trim()
+  return (base ? safeName(base) : safeName(title) + (multi ? '-workbook' : '')) + '.' + format
+}
+
 export function protect(value: string) {
   // Plain text spreadsheets may execute these prefixes on import.
   if (/^[+-]?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(value) && !value.startsWith('+')) return value
@@ -32,8 +40,8 @@ export function separated(grid: Grid, delimiter: ',' | ';' | '\t') {
   return grid.rows.map((row) => row.map(one).join(delimiter)).join('\r\n')
 }
 
-function keysOf(grid: Grid) {
-  const headers = grid.rows.slice(0, grid.headerRows)
+export function columnLabels(grid: Grid, headerRows = grid.headerRows) {
+  const headers = grid.rows.slice(0, headerRows)
   const used = new Set<string>()
   const counters = new Map<string, number>()
   return Array.from({ length: grid.width }, (_, c) => {
@@ -64,7 +72,7 @@ export function jsonText(grid: Grid, structured: boolean) {
     )
   }
   if (!grid.headerRows) return JSON.stringify(grid.rows, null, 2)
-  const keys = keysOf(grid)
+  const keys = columnLabels(grid)
   if (grid.rows.length === grid.headerRows)
     throw new Error('No data rows. Use Grid JSON to keep the headers.')
   const keyLength = keys.reduce((sum, k) => sum + k.length, 0)

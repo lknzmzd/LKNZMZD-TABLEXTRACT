@@ -86,6 +86,9 @@ assert {str(r) for r in sheet.merged_cells.ranges} == merges
 assert sheet.freeze_panes == "A" + str(h + 1), ("frozen header", sheet.freeze_panes, h)
 book.close()
 if meta["id"] == "sort":
+    with (base / 'selection.csv').open(encoding='utf-8-sig', newline='') as selected:
+        compare('custom export', list(csv.reader(selected, strict=True)),
+                [row[:2] + row[3:] for row in flat[:2]])
     combined = load_workbook(base / "multi.xlsx")
     assert len(combined.worksheets) == 2
     assert meta["additional"] != flat

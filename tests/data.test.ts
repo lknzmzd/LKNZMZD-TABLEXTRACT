@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { layout, prepare, defaults, a1, letters, type SourceRow } from '../src/grid'
-import { createFile, jsonText, protect, separated, safeName } from '../src/export'
+import { createFile, downloadName, jsonText, protect, separated, safeName } from '../src/export'
 import { strFromU8, unzipSync } from 'fflate'
 import { parse } from '../demo/parse'
 
@@ -209,5 +209,58 @@ describe('Multi-sheet workbooks and regional CSV', () => {
     expect(gaps).toHaveLength(0)
     layout([{ heading: true, cells: [{ value: 'Title', column: 3 }] }], () => gaps.push(1))
     expect(gaps).toHaveLength(1)
+  })
+})
+
+describe('custom export selection', () => {
+  const view = (query: string, ...columns: number[]) => ({ query, excluded: new Set(columns) })
+  it('remaps surviving merges and preserves anchors when filtering rows and columns', () => {
+    const selected = prepare(g, defaults, false, view('22', 1))
+    expect(selected.rows).toEqual([
+      ['ID', 'Quantity'],
+      ['ID', 'Out'],
+      ['001', '22'],
+    ])
+    expect(selected.merges.map(a1)).toEqual(['A1:A2'])
+    expect(JSON.parse(jsonText(selected, false))).toEqual([{ ID: '001', 'Quantity / Out': '22' }])
+    expect(g.width).toBe(3)
+    expect(g.merges.map(a1)).toEqual(['A1:A2', 'B1:C1', 'A3:A4'])
+  })
+  it('preserves a covered coordinate as the new anchor of a shortened group', () => {
+    const source = layout([
+      { heading: true, cells: [{ value: 'Section', across: 3 }, { value: 'Code' }] },
+      { heading: false, cells: [{ value: 'Zone A', down: 3, across: 3 }, { value: '2' }] },
+      { heading: false, cells: [{ value: '5' }] },
+      { heading: false, cells: [{ value: '9' }] },
+    ])
+    const output = prepare(source, defaults, false, view('', 0))
+    expect(output.merges.map(a1)).toEqual(['A1:B1', 'A2:B4'])
+    expect(JSON.parse(jsonText(output, true)).rows[1]).toEqual(['Zone A', null, '2'])
+  })
+  it('searches only retained data columns with Unicode normalization and literal text', () => {
+    const source = simple(['Capital', 'Code'], ['Zürich', '[3]'], ['Berlin', 'ZH'])
+    expect(prepare(source, defaults, false, view(' ZU\u0308RICH ')).rows).toHaveLength(2)
+    expect(prepare(source, defaults, false, view('[3]', 1)).rows).toEqual([['Capital']])
+    expect(prepare(source, defaults, false, view('[3]')).rows[1]).toEqual(['Zürich', '[3]'])
+    expect(prepare(source, defaults, false, view('Code')).rows).toHaveLength(1)
+    expect(() => prepare(source, defaults, false, view('', 0, 1))).toThrow('at least one column')
+  })
+  it('applies cleanup after selecting columns and respects manual and hidden headings', () => {
+    const source = layout(
+      [
+        ['Code', 'Detail'],
+        ['001', ' '],
+        ['002', 'Blue   sky'],
+      ].map((values) => ({ heading: false, cells: values.map((value) => ({ value })) })),
+    )
+    const opts = { ...defaults, clean: true, skipEmpty: true, headers: false }
+    expect(prepare(source, opts, true, view('', 0)).rows).toEqual([['Blue sky']])
+    expect(prepare(source, opts, true, view('blue sky')).rows).toEqual([['002', 'Blue sky']])
+  })
+  it('uses the selected extension and protects reserved names and path separators', () => {
+    expect(downloadName('Orders', ' A/B.csv ', 'xlsx')).toEqual('A-B.xlsx')
+    expect(downloadName('Orders', 'CON', 'tsv')).toEqual('table-CON.tsv')
+    expect(downloadName('Orders', '  ', 'xlsx', true)).toEqual('Orders-workbook.xlsx')
+    expect(downloadName('Orders', 'Product list', 'xlsx', true)).toEqual('Product-list.xlsx')
   })
 })

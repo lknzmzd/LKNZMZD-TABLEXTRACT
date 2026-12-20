@@ -6,6 +6,7 @@ import {
   Bookmark,
   Check,
   ChevronDown,
+  ListFilter,
   Copy,
   Download,
   FileSpreadsheet,
@@ -30,9 +31,10 @@ import {
 } from 'lucide-react'
 import { defaults, prepare, type Options, type Format } from './grid'
 import { scan, readTable, type Candidate } from './read'
-import { download, safeName, createFile, copyTSV, protect } from './export'
+import { download, downloadName, createFile, copyTSV, protect } from './export'
 import { loadPresets, savePresets, type Preset } from './presets'
 import { Preview } from './preview'
+import { Customize, initial, type Custom } from './customize'
 import { Picker } from './picker'
 import { checkSheets, multiWorkbook, worksheetNames, type Worksheet } from './xlsx'
 
@@ -63,7 +65,19 @@ export function Panel({
   const [current, select] = useState<Candidate | undefined>(entries[0])
   const [options, setOptions] = useState<Options>(defaults)
   const [first, setFirst] = useState(false)
-  const [picker, setPicker] = useState(false)
+  const [picker, setPicker] = useState<Candidate[] | null>(null)
+  const [editing, setEditing] = useState(false)
+  const [custom, setCustom] = useState<Custom>(initial)
+  const customized = !!(custom.query || custom.excluded.size || custom.filename)
+  const editButton = useRef<HTMLButtonElement>(null)
+  const finishEdit = (changes?: Custom) => {
+    if (changes) {
+      setCustom(changes)
+      setMessage(undefined)
+    }
+    setEditing(false)
+    requestAnimationFrame(() => editButton.current?.focus())
+  }
   const [wide, setWide] = useState(false)
   const [presets, setPresets] = useState<Preset[]>([])
   const [saving, setSaving] = useState(false)
@@ -82,7 +96,10 @@ export function Panel({
       return { error: errorText(e) }
     }
   }, [current, revision])
-  const grid = useMemo(() => read.grid && prepare(read.grid, options, first), [read, options, first])
+  const grid = useMemo(
+    () => read.grid && prepare(read.grid, options, first, custom),
+    [read, options, first, custom],
+  )
   const dataRows = grid ? grid.rows.length - grid.headerRows : 0
   const guarded = useMemo(() => grid?.rows.some((row) => row.some((v) => protect(v) !== v)), [grid])
   const format = formats.find((x) => x.id === options.format)!
@@ -96,18 +113,23 @@ export function Panel({
     setExtras([])
     showSheets(false)
     select(x)
-    setPicker(false)
+    setPicker(null)
+    setEditing(false)
+    setCustom(initial)
     setMessage(undefined)
     setShowPresets(false)
     setRevision((n) => n + 1)
   }
   const rescan = (pick = false, target?: HTMLElement) => {
     const next = scan(host)
+    if (pick && next.length) {
+      setPicker(next)
+      return
+    }
     setEntries(next)
     if (!next.length) setWide(false)
     choose(next.find((c) => c.node === (target || current?.node)) || next[0])
-    if (pick && next.length) setPicker(true)
-    else if (!target) notice(count(next.length, 'table') + ' detected')
+    if (!target) notice(count(next.length, 'table') + ' detected')
   }
   useEffect(() => {
     loadPresets()
@@ -127,7 +149,8 @@ export function Panel({
       if (e.key !== 'Escape' || (__DEMO__ && document.querySelector('dialog[open]'))) return
       e.stopImmediatePropagation()
       e.preventDefault()
-      if (picker) setPicker(false)
+      if (picker) setPicker(null)
+      else if (editing) finishEdit()
       else if (sheetsOpen) showSheets(false)
       else if (showPresets) setShowPresets(false)
       else if (wide) setWide(false)
@@ -147,7 +170,7 @@ export function Panel({
       root.removeEventListener('pointerdown', outside)
       document.removeEventListener('pointerdown', outsidePage)
     }
-  }, [picker, showPresets, wide, sheetsOpen])
+  }, [picker, showPresets, wide, sheetsOpen, editing])
   useEffect(() => {
     if (!__DEMO__) return
     const pick = (e: Event) => {
@@ -161,7 +184,7 @@ export function Panel({
     if (__DEMO__) {
       document.querySelectorAll('.chosen').forEach((el) => el.classList.remove('chosen'))
       current?.node.closest('.sample')?.classList.add('chosen')
-      document.body.classList.toggle('picking', picker)
+      document.body.classList.toggle('picking', !!picker)
     }
     return () => {
       if (__DEMO__) {
@@ -212,8 +235,9 @@ export function Panel({
   }
   const multiple = options.format === 'xlsx' && extras.length > 0
   const labels = worksheetNames(sheets.map((s) => s.name))
+  const disabled = busy || !grid?.rows.length || (!!custom.query && !dataRows)
   async function run(copy: boolean) {
-    if (!grid || !current || busy) return
+    if (!grid || !current || disabled) return
     setBusy(true)
     try {
       if (copy) {
@@ -225,7 +249,7 @@ export function Panel({
               type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             })
           : createFile(grid, options)
-        download(blob, safeName(current.name) + (multiple ? '-workbook' : '') + '.' + format.id, root)
+        download(blob, downloadName(current.name, custom.filename, format.id, multiple), root)
         notice(format.label + ' download requested')
       }
     } catch (e) {
@@ -236,14 +260,23 @@ export function Panel({
   }
 
   if (picker)
-    return <Picker entries={entries} choose={choose} cancel={() => setPicker(false)} host={host} />
+    return (
+      <Picker
+        entries={picker}
+        choose={(item) => {
+          setEntries(picker)
+          choose(item)
+        }}
+        cancel={() => setPicker(null)}
+        host={host}
+      />
+    )
   const toggles = [
     { k: 'headers', name: 'Include headers', Icon: PanelTop },
     { k: 'clean', name: 'Clean whitespace', Icon: Space },
     { k: 'skipEmpty', name: 'Remove empty rows', Icon: TableRowsSplit },
   ] as const
   const hasHeader = !!(read.grid?.headerRows || first)
-  const disabled = busy || !grid?.rows.length
   const isFlat = options.format === 'csv' || options.format === 'tsv'
   const structured = options.format === 'json' && options.structured
   return (
@@ -265,13 +298,31 @@ export function Panel({
             <ShieldCheck />
             Local only
           </span>
-          <button className="icon" title="Rescan page" aria-label="Rescan page" onClick={() => rescan()}>
+          <button
+            disabled={editing}
+            className="icon"
+            title="Rescan page"
+            aria-label="Rescan page"
+            onClick={() => rescan()}
+          >
             <RefreshCw />
           </button>
           <button className="icon" title="Close (Esc)" aria-label="Close TableXtract" onClick={close}>
             <X size={19} />
           </button>
         </header>
+        {editing && current && read.grid && (
+          <Customize
+            input={read.grid}
+            options={options}
+            first={first}
+            title={current.name}
+            multi={multiple}
+            value={custom}
+            apply={finishEdit}
+            cancel={() => finishEdit()}
+          />
+        )}
         {sheetsOpen && current && grid && (
           <div className="body sheets">
             <div className="line">
@@ -315,7 +366,7 @@ export function Panel({
             <p>Changing the source or rescanning clears the additional worksheets.</p>
           </div>
         )}
-        <div className="body" hidden={sheetsOpen}>
+        <div className="body" hidden={sheetsOpen || editing}>
           {!wide && (
             <div className="source">
               <div className="line">
@@ -373,6 +424,22 @@ export function Panel({
                     <span className="light">
                       {count(dataRows, 'row')} · {count(grid.width, 'column')}
                     </span>
+                    {!wide && (
+                      <button
+                        className={'link edit-selection' + (customized ? ' active' : '')}
+                        ref={editButton}
+                        aria-label="Customize export"
+                        title="Filter rows, choose columns and name the file"
+                        onClick={() => {
+                          setShowPresets(false)
+                          setMessage(undefined)
+                          setEditing(true)
+                        }}
+                      >
+                        <ListFilter />
+                        <span>Customize</span>
+                      </button>
+                    )}
                     <button
                       className="icon"
                       aria-label={wide ? 'Shrink preview' : 'Expand preview'}
@@ -382,11 +449,48 @@ export function Panel({
                       {wide ? <Minimize2 /> : <Maximize2 />}
                     </button>
                   </div>
-                  <Preview
-                    grid={grid}
-                    wide={wide}
-                    key={[revision, options.clean, options.skipEmpty, options.headers, first].join('-')}
-                  />
+                  {customized && !wide && (
+                    <div className="active-summary">
+                      <span>
+                        {[
+                          custom.query && 'Contains “' + custom.query + '”',
+                          custom.excluded.size ? count(custom.excluded.size, 'column') + ' hidden' : '',
+                          custom.filename &&
+                            downloadName(current.name, custom.filename, options.format, multiple),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </span>
+                      <button
+                        className="link"
+                        onClick={() => {
+                          setCustom(initial)
+                          setMessage(undefined)
+                        }}
+                      >
+                        Reset
+                      </button>
+                    </div>
+                  )}
+                  {custom.query && !dataRows ? (
+                    <div className="empty" role="status">
+                      No rows match. Adjust your filters or reset the selection.
+                    </div>
+                  ) : (
+                    <Preview
+                      grid={grid}
+                      wide={wide}
+                      key={JSON.stringify([
+                        revision,
+                        options.clean,
+                        options.skipEmpty,
+                        options.headers,
+                        first,
+                        custom.query,
+                        [...custom.excluded],
+                      ])}
+                    />
+                  )}
                   {read.partial && (
                     <div className="warn">
                       <AlertCircle />
@@ -587,7 +691,7 @@ export function Panel({
             )
           )}
         </div>
-        {grid && (
+        {!editing && grid && (
           <footer>
             {sheetsOpen ? (
               <button className="secondary" onClick={() => showSheets(false)}>

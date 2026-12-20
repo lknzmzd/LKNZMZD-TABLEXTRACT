@@ -1,21 +1,33 @@
 # LKNZMZD TableXtract
 
-Version 1.1.1 · Chrome Manifest V3 · Local processing
+Version 1.2.0 · Chrome Manifest V3 · Local processing
 
 Select a table on a webpage, inspect its rows and columns, and export a snapshot to Excel, CSV, JSON or TSV. All runtime code, icons and fonts ship in the package.
 
-Version 1.1.1 recognizes blank corner cells above row labels when the rest of the row contains column headings, including multi-level groups.
+[Download for Chrome](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.2.0-Chrome.zip) · [Download offline demo](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.2.0-Demo.html) · [Chrome test report](CHROME-TESTS.md) · [Privacy](PRIVACY.md)
+
+## New in 1.2.0
+
+Open **Customize** beside the preview to filter rows, choose columns and set the file name. For example, in the offline demo, select **Equipment inventory**, filter by `AGV-` and clear **Zone** and **Status**. Apply the changes to see the two matching rows with ID, equipment and units.
+
+- The search matches literal text in selected data columns, ignores case and keeps column headings separate. **Only** selects one column. **Select all** brings all columns back.
+- **Apply changes** updates the preview, all four download formats and **Copy TSV**. Merged cells shrink to fit the retained rows and columns. For multi-sheet Excel, the filter applies to the first sheet only.
+- Leave the name blank for an automatic name. The extension adds the selected format suffix and replaces unsupported filename characters.
+- **Cancel** or Escape discards edits. Cancelling the table picker also keeps the current settings and extra worksheets. Switch tables or rescan to start with a fresh selection. Use **Reset** under the preview heading to remove only the custom settings.
+- Search text, column choices and file names stay in memory while the panel is open. Named presets never store them.
 
 ## Quick start
 
-1. Extract the **TableXtract Chrome ZIP** to a folder you can leave in place.
+1. Download **TableXtract-1.2.0-Chrome.zip** from the link above and extract it to a folder you can leave in place.
 2. Open `chrome://extensions` in desktop Chrome. Turn on **Developer mode**, click **Load unpacked** and select the extracted directory containing `manifest.json`.
 3. Visit a regular webpage with a table. Click **LKNZMZD TableXtract** in the Extensions menu. Pin it for quicker access.
 4. Choose a table from the list or click **Pick on page**. Click the table, or use arrow keys and Enter. Esc cancels the picker.
 5. Check the preview and row count. The row count excludes header rows. Use the expand button for long cells. The refresh button repeats the scan after a page update.
 6. Select a format and click **Download**. **Copy TSV** puts tab-separated values on the clipboard. The browser may prompt you for a save location.
 
-For a quick trial, open the **TableXtract demo HTML** in a browser. It works offline and includes two sample tables and a paste box for tabs, commas or semicolons. Try **Shipments by hub** in Excel to see two levels of headings. Choose **JSON → Grid + merge ranges** to inspect the same structure as data. The demo can read only the content of its own page.
+To update a previously unpacked copy, replace the files in the original extension folder, click **Reload** for TableXtract in `chrome://extensions` and refresh the webpage.
+
+For a quick trial, open the downloaded **TableXtract demo HTML** in a browser. It works offline and includes two sample tables and a paste box for tabs, commas or semicolons. Try **Shipments by hub** in Excel to see two levels of headings. Choose **JSON → Grid + merge ranges** to inspect the same structure as data. The demo can read only the content of its own page.
 
 ## Saving more than one table
 
@@ -87,4 +99,4 @@ Set `PYTHON` if Python is installed under another name. For a visible Chrome win
 
 The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The separate desktop check in the release report clicks the pinned icon on a dedicated Linux display.
 
-Each case saves the source cells, span information, downloaded files and a result record under `test-results/live/`. The checker reads the files independently, compares every cell in source order, checks record keys, and verifies workbook merges and frozen headers. The two tables with spans also exercise Grid JSON. The sorted example tests a two-sheet workbook, and the production table tests CSV with a semicolon delimiter. To repeat one case, use `npm run test:live -- mars`. Other case IDs are `sort`, `posters`, `iana`, `wiki` and `hours`.
+Each case saves the source cells, span information, downloaded files and a result record under `test-results/live/`. The checker reads the files independently, compares every cell in source order, checks record keys, and verifies workbook merges and frozen headers. The two tables with spans also exercise Grid JSON. The sortable example checks a filtered export with an omitted column and a custom name. The sorted example tests a two-sheet workbook, and the production table tests CSV with a semicolon delimiter. To repeat one case, use `npm run test:live -- mars`. Other case IDs are `sort`, `posters`, `iana`, `wiki` and `hours`.

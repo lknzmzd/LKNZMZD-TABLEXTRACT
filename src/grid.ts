@@ -82,15 +82,31 @@ export function layout(source: SourceRow[], onMissingColumn?: () => void): Grid 
   return { rows, width, headerRows, merges }
 }
 
-export function prepare(input: Grid, opts: Options, firstAsHeader = false): Grid {
+export interface Selection {
+  query: string
+  excluded: ReadonlySet<number>
+}
+
+export function prepare(input: Grid, opts: Options, firstAsHeader = false, selection?: Selection): Grid {
+  const needle = selection?.query.trim().normalize('NFC').toLowerCase()
+  const omit = selection?.excluded
+  // Prefix counts remap a merge even when its original anchor is excluded.
+  const columns = [0]
+  for (let c = 0; c < input.width; c++) columns.push(columns[c] + Number(!omit?.has(c)))
+  const width = columns[input.width]
+  if (!width) throw new Error('Choose at least one column.')
   const headers = input.headerRows || (firstAsHeader ? 1 : 0)
   const rows: string[][] = []
   const counts = [0]
   let headerRows = 0
   for (const [i, raw] of input.rows.entries()) {
-    const row = opts.clean ? raw.map((s) => s.replace(/\s+/gu, ' ').trim()) : raw
+    const chosen = omit?.size ? raw.filter((_, c) => !omit.has(c)) : raw
+    const row = opts.clean ? chosen.map((s) => s.replace(/\s+/gu, ' ').trim()) : chosen
     const heading = i < headers
-    if ((!heading || opts.headers) && (!opts.skipEmpty || row.some((s) => s.trim()))) {
+    const matches = heading
+      ? opts.headers
+      : !needle || row.some((s) => s.normalize('NFC').toLowerCase().includes(needle))
+    if (matches && (!opts.skipEmpty || row.some((s) => s.trim()))) {
       rows.push(row)
       if (heading) headerRows++
     }
@@ -100,9 +116,11 @@ export function prepare(input: Grid, opts: Options, firstAsHeader = false): Grid
   for (const m of input.merges) {
     const row = counts[m.row]
     const height = counts[m.row + m.height] - row
-    if (height * m.width > 1) merges.push({ ...m, row, height })
+    const column = columns[m.column]
+    const span = columns[m.column + m.width] - column
+    if (height * span > 1) merges.push({ row, height, column, width: span })
   }
-  return { rows, width: input.width, headerRows, merges }
+  return { rows, width, headerRows, merges }
 }
 
 export function mergeMap(grid: Grid) {

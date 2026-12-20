@@ -28,7 +28,7 @@ for (const name of [
 ])
   assert(ext[name]?.length)
 function zip(name, files) {
-  const packed = zipSync(files, { level: 9 })
+  const packed = zipSync(files, { level: 9, mtime: new Date(2000, 0, 1, 0, 0, 0) })
   const check = unzipSync(packed)
   for (const key in files) assert.deepEqual(check[key], files[key])
   writeFileSync('release/' + name, packed)
@@ -47,6 +47,8 @@ for (const name of [
   '.prettierrc',
   'README.md',
   'PRIVACY.md',
+  'CHROME-TESTS.md',
+  'qa',
   'package.json',
   'package-lock.json',
   'playwright.config.ts',

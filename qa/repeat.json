@@ -1,5 +1,5 @@
 {
-  "packageSHA256": "1cf6811f33964e62cb9d7d9e36e1a33d9313c8c02fbf662807e4104bf8ded0bb",
+  "packageSHA256": "47fc87f6fa54e183b7545045e750ffe9f6eae346172fcb9fe91cfcf67a89e92c",
   "driver": "Chrome Extensions.triggerAction",
   "cases": [
     {
@@ -21,7 +21,7 @@
         "xlsx": {
           "name": "Table-2.xlsx",
           "size": 2741,
-          "sha256": "b74b548764b3d6cc7888d0bbd0409410ebe35de903f16a99395c3e693793a630"
+          "sha256": "4ad950da7ff1cc046a3709d11b635f258666c346f7e6ea6e29e1764dd4ab70ed"
         },
         "csv": {
           "name": "Table-2.csv",
@@ -41,7 +41,12 @@
         "multi": {
           "name": "Table-2-workbook.xlsx",
           "size": 3615,
-          "sha256": "87998178f589f05710325b665d54efcb1110f11f5b9696348e4c8a4b7f978295"
+          "sha256": "7438158b9f385c83f4e790d8ff39c5aacefbdc32100b5132055d14a2a2a48db1"
+        },
+        "selection": {
+          "name": "selected-rows.csv",
+          "size": 97,
+          "sha256": "efb808699f096e65e67728e347301b8cd4bf4bd7d7919119e74fc5ce8b8a5830"
         }
       },
       "unchanged": true,
@@ -70,7 +75,7 @@
         "xlsx": {
           "name": "Table-1.xlsx",
           "size": 2632,
-          "sha256": "72c9bd1423ec1c2c27978f12a80aeb6353b67c77d79ca29075ed743d0db82cb5"
+          "sha256": "bb7d0ff8fe2a6d06b04ab69c567d48c4cad1d602122be845c5ca88c7205d42a2"
         },
         "csv": {
           "name": "Table-1.csv",
@@ -128,7 +133,7 @@
         "xlsx": {
           "name": "Poster-availability.xlsx",
           "size": 2701,
-          "sha256": "ab627fe33537636276260525031d9bb7764f75e5e48989dae03b1e68dd16bb49"
+          "sha256": "b7f59ae28891b081afd391739ae9a94aee18e0b1a95cfe0a4b0b3bcae0127899"
         },
         "csv": {
           "name": "Poster-availability.csv",
@@ -181,7 +186,7 @@
         "xlsx": {
           "name": "Table-1.xlsx",
           "size": 4812,
-          "sha256": "4e05270aa4c5a3b7a00e87e62b24927a3cb49d54d32db82b9fe5a08821d7a564"
+          "sha256": "9c0b9de535db75cad3a78c2ff912c32c6fd23d0d691bc0e3b34edeb05959c6e2"
         },
         "csv": {
           "name": "Table-1.csv",
@@ -225,7 +230,7 @@
         "xlsx": {
           "name": "List-of-countries-and-territories-by-total-population.xlsx",
           "size": 13982,
-          "sha256": "4e979fad33346db607a81ae7d118f6be78cab85e4dcc7f8d88a3ad896158359e"
+          "sha256": "1fc6b28b1a224b250d030695df9923ca8e745233b35422cbf93cedc63ffaca36"
         },
         "csv": {
           "name": "List-of-countries-and-territories-by-total-population.csv",
@@ -269,7 +274,7 @@
         "xlsx": {
           "name": "Delivery-slots.xlsx",
           "size": 2660,
-          "sha256": "034eddf5c8f6203e4f49ff88c913d6d7f2cc2fa748e055e728c3524dc529b84f"
+          "sha256": "aae8b753339c61bc15aa4fd5ec64b300ff7f9e206d97d0a296810d9228a90b5b"
         },
         "csv": {
           "name": "Delivery-slots.csv",
@@ -296,7 +301,7 @@
       }
     }
   ],
-  "version": "1.1.1",
+  "version": "1.2.0",
   "chrome": "159.0.8154.112",
   "os": "linux",
   "pinned": true
