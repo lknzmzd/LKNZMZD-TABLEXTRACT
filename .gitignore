@@ -1,0 +1,15 @@
+dist/
+release/
+.test-browsers/
+playwright-report/
+test-results/
+TableXtract-Demo.html
+*.log
+.DS_Store
+node_modules
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+__pycache__/
