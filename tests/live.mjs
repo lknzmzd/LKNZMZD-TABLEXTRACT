@@ -201,6 +201,27 @@ async function testCase(context, browserSession, extension, action, tc) {
         await page.keyboard.press('Enter')
         await expect.poll(() => read(chooser, 'value')).toBe(index)
         await expect.poll(() => read(firstName)).toBe(name)
+        if (key !== 'End') continue
+        const links = JSON.parse(readFileSync('website/links.json'))
+        const expectedURL = links.useHostedSite
+          ? links.origin + '/'
+          : 'chrome-extension://' + extension + '/website.html'
+        const opened = context.waitForEvent('page', { timeout: 7500 })
+        await click('button.website')
+        const website = await opened
+        try {
+          await expect(website).toHaveURL(expectedURL)
+          await expect(website.locator('#download')).toBeEnabled()
+          assert.equal(await website.evaluate(() => document.referrer), '')
+          await website.getByRole('button', { name: 'JSON', exact: true }).click()
+          await expect(website.locator('#download')).toHaveText('Download JSON')
+        } finally {
+          await website.close()
+          await page.bringToFront()
+        }
+        assert.equal(await read(chooser, 'value'), index)
+        assert.equal(await read(firstName), name)
+        entry.website = true
       }
       entry.dropdown = true
     }

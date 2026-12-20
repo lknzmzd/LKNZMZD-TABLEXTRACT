@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="#ffffff">
+  <title>{{title}} · TableXtract</title>
+  <link rel="icon" href="{{base}}mark.svg">
+  <link rel="stylesheet" href="{{base}}site.css">
+  {{script}}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap bar">
+      <a class="brand" href="{{home}}"><img src="{{base}}mark.svg" width="36" height="36" alt="">TableXtract</a>
+      <nav aria-label="Main">
+        <a href="{{home}}#how">How it works</a>
+        <a href="{{install}}">Install guide</a>
+        <a href="{{support}}">Support</a>
+        <a href="{{privacy}}">Privacy</a>
+      </nav>
+      <a class="github" href="{{repo}}" rel="noopener noreferrer" target="_blank">{{icon:Github}} GitHub {{icon:ArrowUpRight}}</a>
+    </div>
+  </header>
+  <main id="main">{{content}}</main>
+  <footer>
+    <div class="wrap">
+      <span class="by"><img src="{{base}}mark.svg" width="23" height="23" alt="">TableXtract <span>by LKNZMZD</span></span>
+      <nav aria-label="Resources">
+        <a href="{{install}}">Install</a>
+        <a href="{{support}}">Support</a>
+        <a href="{{privacy}}">Privacy</a>
+        <a href="{{repo}}/blob/main/CHROME-TESTS.md">Test report {{icon:ArrowUpRight}}</a>
+        <a href="{{base}}NOTICES.txt">Licenses</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>

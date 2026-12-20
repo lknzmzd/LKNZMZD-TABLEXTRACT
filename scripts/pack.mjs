@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs'
 import { zipSync, unzipSync } from 'fflate'
 import assert from 'node:assert/strict'
@@ -40,6 +41,8 @@ for (const name of [
   'src',
   'public',
   'demo',
+  'website',
+  'CLOUDFLARE.md',
   'tests',
   'scripts',
   '.github',
@@ -59,4 +62,14 @@ for (const name of [
 ]) {
   collect(name, 'LKNZMZD-TABLEXTRACT/' + name + (statSync(name).isDirectory() ? '/' : ''), src)
 }
+// The hosted installer serves the checked Chrome package. Include only that
+// release input in a source archive, and omit older builds and publisher kits.
+const download = 'downloads/TableXtract-' + manifest.version + '-Chrome.zip'
+src['LKNZMZD-TABLEXTRACT/' + download] = new Uint8Array(readFileSync('release/TableXtract-Chrome.zip'))
+const sum = createHash('sha256')
+  .update(src['LKNZMZD-TABLEXTRACT/' + download])
+  .digest('hex')
+src['LKNZMZD-TABLEXTRACT/downloads/SHA256SUMS'] = new Uint8Array(
+  Buffer.from(sum + '  ' + download + '\n'),
+)
 zip('TableXtract-Source.zip', src)

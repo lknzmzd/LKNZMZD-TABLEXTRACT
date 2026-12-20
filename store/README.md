@@ -1,13 +1,13 @@
-# TableXtract 1.3.1 · Chrome Web Store kit
+# TableXtract 1.4.0 · Chrome Web Store kit
 
-**Upload only [TableXtract-1.3.1-Chrome.zip](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.1-Chrome.zip) to the Developer Dashboard.** The [complete kit](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.1-Store-Kit.zip) is a working folder for the publisher. Extract it once and use the extension ZIP inside `upload/` without unzipping that inner file.
+**Upload only [TableXtract-1.4.0-Chrome.zip](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.4.0-Chrome.zip) to the Developer Dashboard.** The [complete kit](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.4.0-Store-Kit.zip) is a working folder for the publisher. Extract it once and use the extension ZIP inside `upload/` without unzipping that inner file.
 
 [Public privacy policy](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/blob/main/PRIVACY.md) · [Support](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/blob/main/SUPPORT.md) · [Chrome test report](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/blob/main/CHROME-TESTS.md)
 
 ## Submission checklist
 
 1. Open the [Chrome Web Store Developer Dashboard](https://chrome.google.com/webstore/devconsole) with the intended publisher account. Confirm contact details, account verification, trader status and available item slots.
-2. Open the existing TableXtract item if there is one. Otherwise, add a new item. Upload the extension ZIP and check for **LKNZMZD TableXtract 1.3.1**. For updates, confirm this version exceeds the previous upload.
+2. Open the existing TableXtract item if there is one. Otherwise, add a new item. Upload the extension ZIP and check for **LKNZMZD TableXtract 1.4.0**. For updates, confirm this version exceeds the previous upload.
 3. Follow [dashboard fields](listing/dashboard.md) and paste [the description](listing/description.txt). The title and summary come from the package manifest.
 4. Add the icon, screenshots and promotional tiles below. The screenshots are actual Chrome captures of the packaged extension over fictional reports. The text-free promotional illustration is separate from the screenshots.
 5. Enter the [privacy fields and permission justifications](listing/privacy-fields.md). Check that the public policy and support links above open when signed out. Review each certification against the exact upload.
@@ -40,6 +40,6 @@ Each image is a full 1280 × 800 PNG. Use the individual PNGs, in order.
 
 ## Verification
 
-The kit includes a SHA-256 inventory, a report and JSON results for the tested package. The upload contains only the manifest, JavaScript bundles, icons and third-party notices. The policy, listing and store artwork stay outside it.
+The kit includes a SHA-256 inventory, a report and JSON results for the tested package. The upload includes the manifest, scripts, icons, third-party notices and bundled Website pages. The publisher materials and Cloudflare deployment ZIP stay separate. The [Cloudflare guide](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/blob/main/CLOUDFLARE.md) explains when to change the listing URLs.
 
 [Package preparation](https://developer.chrome.com/docs/webstore/prepare) · [Image guidelines](https://developer.chrome.com/docs/webstore/images) · [Publishing](https://developer.chrome.com/docs/webstore/publish)

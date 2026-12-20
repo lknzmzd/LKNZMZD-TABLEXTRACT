@@ -5,7 +5,7 @@ These are proposed settings for the English listing. The version, name and summa
 | Dashboard field | Value |
 | --- | --- |
 | Name | LKNZMZD TableXtract |
-| Version | 1.3.1 |
+| Version | 1.4.0 |
 | Summary | Export web tables to Excel, CSV, JSON or TSV. Preview the data, filter rows and choose columns on your device. |
 | Detailed description | Paste the complete contents of [description.txt](description.txt). |
 | Language | English |
@@ -18,6 +18,8 @@ These are proposed settings for the English listing. The version, name and summa
 | Video | Leave empty. No public video is part of this kit. |
 | Test instructions | Paste [reviewer-instructions.txt](reviewer-instructions.txt). No test account is needed. |
 | Change notes, if requested | [release-notes.txt](release-notes.txt) |
+
+Keep the GitHub links until the public deployment is verified. Once the site is live, use its root for Homepage, `/support` for Support and `/privacy` for Privacy policy. Check all three signed out on desktop and mobile. See the [Cloudflare launch checklist](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/blob/main/CLOUDFLARE.md).
 
 ## Suggested launch settings
 

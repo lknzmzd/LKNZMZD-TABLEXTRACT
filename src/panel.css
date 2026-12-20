@@ -1094,3 +1094,28 @@ footer .secondary {
     padding: 8px;
   }
 }
+.website {
+  color: #5437cc;
+  font-size: 12px;
+  padding: 7px;
+  border-radius: 7px;
+  gap: 5px;
+  margin-right: 4px;
+}
+.website:hover {
+  background: #f2efff;
+}
+.website svg {
+  width: 15px;
+  height: 15px;
+}
+@media (max-width: 470px) {
+  header:has(.website) .local {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .website span {
+    display: none;
+  }
+}

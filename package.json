@@ -1,6 +1,6 @@
 {
   "name": "lknzmzd-tablextract",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "description": "On-demand local table selection, preview and structured export for Chrome.",
@@ -12,6 +12,9 @@
     "test:live": "node tests/live.mjs",
     "test:extension": "playwright test tests/extension.spec.ts",
     "package": "npm run build && node scripts/pack.mjs",
+    "site:build": "node scripts/site.mjs",
+    "site:verify": "node scripts/check-site.mjs",
+    "test:site": "playwright test tests/site.spec.ts",
     "store:capture": "node scripts/store/capture.mjs",
     "store:kit": "node scripts/store/kit.mjs",
     "format": "prettier --write src demo/*.ts demo/*.css scripts tests *.config.ts"
@@ -29,6 +32,7 @@
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
+    "marked": "18.4.2",
     "prettier": "3.10.3",
     "sharp": "0.34.5",
     "typescript": "5.9.3",

@@ -1,6 +1,7 @@
 import { build } from 'vite'
 import { readFileSync as file, writeFileSync as save, rmSync, mkdirSync, cpSync } from 'node:fs'
 import sharp from 'sharp'
+import { makeSite, notices, websiteURL } from './site.mjs'
 
 const css = file('demo/demo.css', 'utf8')
 const font = file(
@@ -8,16 +9,6 @@ const font = file(
 ).toString('base64')
 const icon = file('src/mark.svg')
 const mark = 'data:image/svg+xml;base64,' + icon.toString('base64')
-const notices = [
-  'react',
-  'react-dom',
-  'scheduler',
-  'fflate',
-  'lucide-react',
-  '@fontsource-variable/inter',
-]
-  .map((name) => name + '\n' + file('node_modules/' + name + '/LICENSE', 'utf8'))
-  .join('\n\n')
 rmSync('dist', { recursive: true, force: true })
 mkdirSync('dist', { recursive: true })
 cpSync('public', 'dist', { recursive: true })
@@ -35,13 +26,14 @@ for (const n of [16, 32, 48, 128]) {
     })
   await markImage.png().toFile('dist/icon' + n + '.png')
 }
-save('dist/NOTICES.txt', notices)
+for (const [name, bytes] of Object.entries(await makeSite(true))) save('dist/' + name, bytes)
 async function bundle(entry, demo = false) {
   const result = await build({
     configFile: false,
     publicDir: false,
     logLevel: 'error',
     define: {
+      __WEBSITE__: JSON.stringify(websiteURL),
       __DEMO__: JSON.stringify(demo),
       __MARK__: JSON.stringify(mark),
       __FONT__: JSON.stringify(demo ? '' : font),

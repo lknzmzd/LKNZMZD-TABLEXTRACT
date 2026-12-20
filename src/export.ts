@@ -107,7 +107,7 @@ export function createFile(grid: Grid, opts: Options) {
   }
 }
 
-export function download(blob: Blob, name: string, root: ShadowRoot) {
+export function download(blob: Blob, name: string, root: ShadowRoot | HTMLElement) {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.download = name

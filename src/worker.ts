@@ -19,3 +19,20 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 })
 export {}
+
+// Accept only the fixed action. No document URL, selection or target comes from the tab.
+chrome.runtime.onMessage.addListener((message, sender, respond) => {
+  if (
+    message !== 'open-website' ||
+    sender.id !== chrome.runtime.id ||
+    sender.tab?.id === undefined ||
+    sender.frameId !== 0
+  )
+    return
+  const url = __WEBSITE__ || chrome.runtime.getURL('website.html')
+  chrome.tabs.create({ url }).then(
+    () => respond(true),
+    () => respond(false),
+  )
+  return true
+})

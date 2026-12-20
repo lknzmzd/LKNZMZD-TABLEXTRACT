@@ -13,6 +13,8 @@ Choose how to use your data
 
 You can also clean up spacing, remove empty rows, name the download and save frequently used export settings as local presets. Presets do not store the table contents.
 
+Use the Website button to open the included demo and help in a new tab. Your table selection stays on the original page.
+
 What TableXtract can read
 
 TableXtract works with rendered HTML tables and supported accessible grids. It exports a snapshot of loaded rows. Load the rows you need first, then rescan if the page changes. It does not follow pagination, read tables inside frames or extract text from PDFs, images or canvas drawings.

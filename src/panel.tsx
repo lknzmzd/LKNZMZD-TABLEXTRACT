@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Braces,
+  Globe,
   ArrowLeft,
   Layers3,
   Bookmark,
@@ -307,6 +308,26 @@ export function Panel({
             <ShieldCheck />
             Local only
           </span>
+          {!__DEMO__ && (
+            <button
+              type="button"
+              className="website"
+              title="Open the TableXtract website in a new tab"
+              aria-label="Website"
+              onClick={async (event) => {
+                if (!event.isTrusted) return
+                try {
+                  if (await chrome.runtime.sendMessage('open-website')) return
+                } catch {
+                  /* The extension may have been updated since the panel opened. */
+                }
+                notice('Could not open the website. Refresh this tab and retry.', true)
+              }}
+            >
+              <Globe />
+              <span>Website</span>
+            </button>
+          )}
           <button
             disabled={editing}
             className="icon"

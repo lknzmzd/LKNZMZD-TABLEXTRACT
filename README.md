@@ -1,20 +1,28 @@
 # LKNZMZD TableXtract
 
-Version 1.3.1 · Chrome Manifest V3 · Local processing
+Version 1.4.0 · Chrome Manifest V3 · Local processing
 
 Select a table on a webpage, inspect its rows and columns, and export a snapshot to Excel, CSV, JSON or TSV. All runtime code, icons and fonts ship in the package.
 
-[Download for Chrome](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.1-Chrome.zip) · [Download offline demo](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.0-Demo.html) · [Verification](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/actions) · [Chrome test report](CHROME-TESTS.md) · [Privacy](PRIVACY.md)
+[Download for Chrome](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.4.0-Chrome.zip) · [Download offline demo](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.0-Demo.html) · [Verification](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/actions) · [Chrome test report](CHROME-TESTS.md) · [Privacy](PRIVACY.md)
+
+## Website and Cloudflare Pages
+
+[Cloudflare setup and launch guide](CLOUDFLARE.md) · [Cloudflare upload ZIP](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.4.0-Cloudflare.zip) · [Website source](website/)
+
+Version 1.4.0 adds **Website** to the panel. It opens a new tab with the working export demo, install guide, privacy policy and support. Download a sample or paste rows to try all four formats. Switch back to your original tab to keep working on the same table. The extension passes no URL or selected data to the demo.
+
+Until a public domain is verified, the button opens the packaged site offline. The Cloudflare build uses the same templates and export code. It includes a verified copy of the Chrome installer. The [deployment guide](CLOUDFLARE.md) covers GitHub integration, ZIP upload, the proposed domain, checks and switching the button to the live site. No Cloudflare account or DNS settings are changed by this repository.
 
 ## Chrome Web Store package
 
-[Publisher kit](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.1-Store-Kit.zip) · [Store listing and artwork](store/README.md) · [Support](SUPPORT.md) · [Checksums](downloads/SHA256SUMS)
+[Publisher kit](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.4.0-Store-Kit.zip) · [Store listing and artwork](store/README.md) · [Support](SUPPORT.md) · [Checksums](downloads/SHA256SUMS)
 
-Version 1.3.1 updates the store summary and icon padding. The extension code, permissions and standalone demo are unchanged from 1.3.0. Use the Chrome ZIP for the dashboard upload. The publisher kit also includes the listing, reviewer steps, privacy disclosures, five screenshots, both promotional tiles and test evidence.
+Use the Chrome ZIP for the dashboard upload. The publisher kit also includes the listing, reviewer steps, privacy disclosures, five screenshots, both promotional tiles and test evidence.
 
 ![TableXtract preview, picker and export controls](store/screenshots/01-preview.png)
 
-## New in 1.3.0
+## Row and column controls
 
 - **Data rows** accepts one-based ranges such as `2-4, 7`. The first row after the headings is row 1. Ranges refer to the captured table before search, whitespace cleanup or duplicate removal. Overlaps count once, and source order is preserved. The preview keeps the original row numbers.
 - **Header rows** lets you override detection. Leave it empty for automatic detection, type `0` for no headings or enter the number of heading rows. The setting controls Excel freeze panes and JSON keys. When a range is active, change the heading count inside Customize to keep the numbering consistent.
@@ -36,7 +44,7 @@ Open **Customize** beside the preview to filter rows, choose columns and set the
 
 ## Quick start
 
-1. Download **TableXtract-1.3.1-Chrome.zip** from the link above and extract it to a folder you can leave in place.
+1. Download **TableXtract-1.4.0-Chrome.zip** from the link above and extract it to a folder you can leave in place.
 2. Open `chrome://extensions` in desktop Chrome. Turn on **Developer mode**, click **Load unpacked** and select the extracted directory containing `manifest.json`.
 3. Visit a regular webpage with a table. Click **LKNZMZD TableXtract** in the Extensions menu. Pin it for quicker access.
 4. Choose a table from the list or click **Pick on page**. Click the table, or use arrow keys and Enter. Esc cancels the picker.
@@ -92,15 +100,18 @@ npm run package
 npx playwright install chromium
 npm run test:browser
 npm run test:extension
+npm run site:build
+npm run test:site
 ```
 
 - `npm run package` checks types, builds the unpacked extension in `dist/`, generates the standalone demo, and writes verified ZIP archives into `release/`.
+- `npm run site:build` reads the checked Chrome ZIP in `downloads/` and writes the Pages directory and ZIP. `npm run test:site` loads the site archive locally.
 - `npm test` exercises grid layout, merged-cell transformations, exporters, clipboard text, input parsing and toolbar event handling with mocked Chrome APIs.
 - The browser suite tests the standalone demo and production script on an isolated fixture. It reads back actual downloads, tests clipboard output, and checks panel behavior. Set `CHROMIUM_PATH` for an alternate test binary. Set `EXPORT_TEST_DIR` to retain example files.
 - The separate extension smoke test requires a full Chromium build with unpacked extension support. It checks worker registration, permissions and packaged resources. Set `FULL_CHROMIUM_PATH` for a custom full build.
 - For release sign-off, load the unpacked folder in desktop Chrome. Activate it on a normal HTML table, verify a download and the clipboard, then confirm a second toolbar click closes the panel. Check a restricted page for the badge. Review **PRIVACY.md** and bundled third-party notices before distribution.
 
-The project uses React, TypeScript, Vite, fflate, Lucide, Inter, Vitest and Playwright. The XLSX writer builds a minimal Open XML package locally.
+The project uses React, TypeScript, Vite, fflate, Lucide, Inter, Marked, Vitest and Playwright. The XLSX writer builds a minimal Open XML package locally.
 
 [Chrome's unpacked extension instructions](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) · [Temporary tab access](https://developer.chrome.com/docs/extensions/develop/concepts/activeTab)
 
@@ -115,7 +126,7 @@ npm run test:live
 
 Set `PYTHON` if Python is installed under another name. For a visible Chrome window, set `HEADED=1`. Set `FULL_CHROMIUM_PATH` to a recent Google Chrome for Testing executable to run against a specific version. The suite needs Chrome's `Extensions.triggerAction` support. If an outbound proxy is required, set `TEST_PROXY` to its URL.
 
-The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The 1.3.1 desktop report includes a separate native pointer check. The current live workflow activates the toolbar action using Chrome’s extension test command.
+The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The 1.4.0 desktop report includes a separate native pointer check. The current live workflow activates the toolbar action using Chrome’s extension test command.
 
 Each case saves the source cells, span information, downloaded files and a result record under `test-results/live/`. The checker reads the files independently, compares every cell in source order, checks record keys, and verifies workbook merges and frozen headers. The two tables with spans also exercise Grid JSON. The sortable example checks a filtered export with an omitted column and a custom name. The sorted example tests a two-sheet workbook, and the production table tests semicolon CSV and an additional selection of the second row beneath two heading levels. To repeat one case, use `npm run test:live -- mars`. Other case IDs are `sort`, `posters`, `iana`, `wiki` and `hours`.
 

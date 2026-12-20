@@ -17,6 +17,14 @@ const runtime = [
   'icon32.png',
   'icon48.png',
   'icon128.png',
+  'website.html',
+  'install.html',
+  'support.html',
+  'privacy.html',
+  'site.js',
+  'site.css',
+  'mark.svg',
+  'inter.woff2',
 ]
 assert.deepEqual(Object.keys(ext).sort(), runtime.sort(), 'Unexpected file in Chrome upload')
 for (const name of runtime)
@@ -40,7 +48,7 @@ for (const key of [
 ])
   assert(!(key in manifest), key)
 assert(name.length > 0 && name.length <= 75 && description.length > 0 && description.length <= 132)
-for (const script of ['worker.js', 'tablextract.js']) {
+for (const script of ['worker.js', 'tablextract.js', 'site.js']) {
   const code = Buffer.from(ext[script]).toString('utf8')
   // Regression check for common networking and dynamic code entry points.
   // Never rely on this check alone for a remote-code or privacy review.
@@ -139,6 +147,7 @@ for (const path of ['qa/desktop.json', 'qa/repeat.json']) {
   assert.equal(result.version, version, path)
   assert.equal(result.packageSHA256, sha(zip), path)
   assert.equal(result.cases.length, 6)
+  assert(result.cases.find((c) => c.id === 'sort')?.website, 'Missing Website tab test')
   assert.equal(new Set(result.cases.map((c) => c.url)).size, 5)
   for (const c of result.cases) {
     assert(c.pass && c.open && c.close && c.reopen && c.unchanged && c.escape, c.id)

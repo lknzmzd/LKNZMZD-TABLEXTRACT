@@ -1,4 +1,4 @@
-# TableXtract 1.3.1 · Chrome test report
+# TableXtract 1.4.0 · Chrome test report
 
 **20 December 2026** · Google Chrome for Testing 159.0.8154.112 · Linux
 
@@ -15,7 +15,13 @@ All six tables on five live HTTPS pages passed. The desktop run produced 24 stan
 
 ## Store package
 
-The upload ZIP contains eight files at its root. Version 1.3.1 updates the 1.3.0 manifest version and summary and adds transparent padding to the 128-pixel icon. Both JavaScript bundles, the permission list and the remaining icons are unchanged. The five store screenshots use the production extension in Chrome with locally served sample reports and fictional data. The capture test blocked all external page requests and recorded none.
+The Chrome ZIP contains 16 files at its root. Version 1.4.0 adds the Website button, a service worker handler for that action and a local copy of the site. The three Chrome permissions stay the same. The five store screenshots use the production extension in Chrome with locally served sample reports and fictional data. The capture test blocked all external page requests and recorded none.
+
+## Website and Cloudflare Pages
+
+Both Chrome runs opened **Website** while the second sorted table was selected. Each check confirmed the exact bundled page address, an empty referrer, an enabled demo and a working JSON selector. After closing the tab, the source table and first displayed name still matched the selection.
+
+The site passed four additional browser tests against the generated deployment archive and again against the extracted ZIP served by Wrangler 4.176.0 in local Pages mode. The tests read the four sample downloads, checked pasted text and reset, compared the Chrome installer with the release SHA-256, followed the support and privacy links and checked a missing route. The layout checks covered all four pages at widths of 320, 390, 768, 1024 and 1440 pixels. The deployment checker verified the page headers, asset hashes, downloads, checksum and 404 response locally. Public Cloudflare hosting, DNS and TLS are still to be verified after deployment.
 
 ## Export customization
 
@@ -31,11 +37,11 @@ The range test set two header rows, requested only data row 2 and enabled duplic
 - The picker was cancelled with Escape, then used with a mouse or with the arrow keys and Enter. Rescanning kept the selected table. The test switched the source dropdown between the two differently sorted tables and verified the preview each time. The page URL and source cell contents were unchanged after extraction.
 - Python's CSV and JSON parsers and openpyxl 3.1.5 read the downloads independently. The checks covered cell text and order, header keys, frozen panes, merge ranges, blank cells, delimiter quoting, UTF-8 markers, line endings and the absence of workbook formulas. The checker used rendered rows and ignored outer whitespace left by flag icons. One empty Wikipedia row had no cells, leaving 240 populated data rows plus the header.
 - The multi-sheet download kept the sorted second table first and the original first table second. Both sheets matched the live rows and had a frozen header. The semicolon CSV retained the commas within thousands-formatted numbers.
-- A second run used Chrome's extension-action test command against the same ZIP. All 30 downloads passed again. The local suite also passed 33 unit tests, 18 browser tests and one extension registration test.
+- A second run used Chrome's extension-action test command against the same ZIP. All 30 downloads passed again. The local suite also passed 35 unit tests, 18 browser tests and one extension registration test.
 - These results apply to the pages as rendered during this run. Other operating systems, personal browser profiles, restricted pages, virtualized rows and data inside frames were outside the live checks. Excel files were parsed independently without launching Microsoft Excel.
 
 ## Evidence and repeatability
 
-The tested package is `TableXtract-1.3.1-Chrome.zip`. Its SHA-256 digest is `355fe1f4b68d46576b6cca9b6ca8098d39fc61bba92d7c89ee58fc75ecfbe7df`.
+The tested package is `TableXtract-1.4.0-Chrome.zip`. Its SHA-256 digest is `8bd284f41805c899bcf76bb6ac007314bae8d0d124ed7e14e9a929572587649e`.
 
 The `qa/` folder contains results for the desktop run and the independent repeat. Each record includes the URL, preview dimensions, download names, byte counts and SHA-256 values. The test downloads and original page content are excluded. See the README for instructions to repeat the Chrome action tests. The native desktop run used an environment-specific virtual display harness.

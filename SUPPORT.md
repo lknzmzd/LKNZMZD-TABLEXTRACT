@@ -2,6 +2,12 @@
 
 Open a page that contains a table, then click **LKNZMZD TableXtract** in the Chrome extensions menu. Pin it to put the button on your toolbar. Choose **Pick on page** and click a table, or use the arrow keys and Enter. Press Escape to cancel.
 
+## Website and demo
+
+Choose **Website** in the panel header for the install guide, export demo, privacy policy and help. The page opens in a new tab. Switch back to resume your selection. In 1.4.0, it opens from the extension even offline. External links and the Chrome ZIP download require a connection.
+
+On the website, choose a format and download the sample. **Paste a table** accepts spreadsheet rows or text separated by commas, semicolons or tabs. Set the header checkbox before previewing. The preview shows up to five rows and eight columns. The file contains the entire accepted table. Use **Reset sample** to clear the pasted data. The demo accepts up to 30,000 cells, 500 columns, 10,000 rows and two million characters. Use the toolbar on the original webpage to filter and customize an export.
+
 ## Troubleshooting
 
 | Problem | Try this |

@@ -1,6 +1,6 @@
 # LKNZMZD TableXtract privacy policy
 
-Effective 20 December 2026 · Chrome extension 1.3.1
+Effective 20 December 2026 · Chrome extension 1.4.0
 
 TableXtract turns web tables into files or clipboard text on your device. It runs on a page when you click the extension. It does not send your data to LKNZMZD or any other service. No account is needed.
 
@@ -35,7 +35,13 @@ TableXtract uses information obtained through Chrome APIs only for the local tab
 
 There is no standing permission to read all websites. TableXtract runs inside the active page, so use it on sites you trust.
 
-## Demo and support
+## Website button and demo
+
+In version 1.4.0, **Website** opens a page included in the extension in a new tab. It passes no table content, file name, settings or source URL. Opening that page, reading its guides and trying an export require no internet connection. Following an external link, such as a package download from GitHub, opens a separate web request.
+
+The equivalent public website is designed for Cloudflare hosting. Visiting that website or downloading a ZIP from it sends normal browser requests to the host, which may process network information such as an IP address, requested path and browser details. The site includes no analytics scripts, advertising or account system. The site and bundled demo generate files locally. They do not upload pasted tables or save them to browser storage. Reset the sample or reload the page to clear the preview. Your browser may keep a history of visits and downloads.
+
+## Offline demo and support
 
 The separate offline demo keeps pasted tables on the demo page until you remove them or reload it. It saves named presets in the demo's browser local storage where available.
 

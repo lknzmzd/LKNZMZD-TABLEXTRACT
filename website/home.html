@@ -1,0 +1,70 @@
+<div class="hero">
+  <div class="wrap split">
+    <section class="intro">
+      <span class="eyebrow"><span class="chrome" aria-hidden="true"></span> Chrome extension <span class="separator"></span> v{{version}}</span>
+      <h1>Turn web tables<br><em>into clean files.</em></h1>
+      <p>Pick a table, filter rows and choose columns. Export to Excel, CSV, JSON or TSV right in your browser.</p>
+      <div class="buttons">
+        <a class="button primary" href="{{get}}">{{icon:Chrome}} Get for Chrome</a>
+        <button id="paste" class="button outline" type="button" disabled>{{icon:ClipboardPaste}} Paste a table</button>
+      </div>
+      <p class="trust">{{icon:ShieldCheck}} Free to use <b>·</b> No account <b>·</b> Local processing</p>
+    </section>
+    <section class="stage" aria-label="Live export demo">
+      <div class="exporter">
+        <div class="heading">
+          <span class="tile">{{icon:Table2}}</span>
+          <h2 id="table-name">Product sales</h2>
+          <span id="live" class="live" hidden>Live demo</span>
+          <button type="button" class="reset" id="reset" hidden>{{icon:RotateCcw}} Reset sample</button>
+        </div>
+        <div class="viewport" tabindex="0" role="region" aria-label="Table preview">
+          <table aria-labelledby="table-name">
+            <thead><tr><th>Product</th><th>Units</th><th>Revenue</th><th>Growth</th></tr></thead>
+            <tbody>
+              <tr><td><span class="product headphones">{{icon:Headphones}}</span>Headphones</td><td>128</td><td>$12,800</td><td class="up">{{icon:TrendingUp}}14.2%</td></tr>
+              <tr><td><span class="product keys">{{icon:Keyboard}}</span>Keyboard</td><td>96</td><td>$7,680</td><td class="up">{{icon:TrendingUp}}8.5%</td></tr>
+              <tr><td><span class="product watch">{{icon:Watch}}</span>Smartwatch</td><td>74</td><td>$11,100</td><td class="down">{{icon:TrendingDown}}-3.1%</td></tr>
+              <tr><td><span class="product camera">{{icon:Camera}}</span>Camera</td><td>52</td><td>$18,200</td><td class="up">{{icon:TrendingUp}}21.6%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="summary" hidden></p>
+        <div class="formats" role="group" aria-label="Export format">
+          <button disabled data-format="xlsx" aria-pressed="true">{{icon:FileSpreadsheet}}Excel</button>
+          <button disabled data-format="csv" aria-pressed="false">{{icon:FileText}}CSV</button>
+          <button disabled data-format="json" aria-pressed="false">{{icon:Braces}}JSON</button>
+          <button disabled data-format="tsv" aria-pressed="false">{{icon:FileCode2}}TSV</button>
+        </div>
+        <button disabled type="button" id="download" class="button primary">{{icon:Download}}<span>Download Excel</span></button>
+        <noscript>Enable JavaScript to try a sample export, or use the install guide.</noscript>
+        <output role="status" id="status"></output>
+      </div>
+    </section>
+  </div>
+</div>
+<section class="wrap how" id="how">
+  <h2>How it works</h2>
+  <ol>
+    <li><span class="step">{{icon:MousePointerClick}}</span><h3>Pick a table</h3><p>Click TableXtract in Chrome, then choose a table from the list or select it on the page.</p></li>
+    <li><span class="step">{{icon:SlidersHorizontal}}</span><h3>Refine your selection</h3><p>Check the preview. Filter rows, hide columns or remove duplicates in Customize.</p></li>
+    <li><span class="step">{{icon:Download}}</span><h3>Save your file</h3><p>Download in one of four formats, combine tables in Excel or copy TSV to your clipboard.</p></li>
+  </ol>
+</section>
+<section class="wrap faq">
+  <h2>Common questions</h2>
+  <div>
+    <details><summary>Can I try it without installing anything?</summary><p>Yes. Choose a format on the sample table and download a real file. Use Paste a table to preview and export your own spreadsheet rows. Install the <a href="{{install}}">Chrome extension</a> to pick tables on other pages.</p></details>
+    <details><summary>Which rows will I get?</summary><p>The extension reads rows already loaded in the page. Expand groups and load more results before you scan. Compare the preview count with the page. <a href="{{support}}">See troubleshooting tips</a>.</p></details>
+    <details><summary>Where does my data go?</summary><p>Exports are created in your browser. The demo keeps pasted values in this tab until you reset the sample or reload. The extension saves only named presets you choose to keep. <a href="{{privacy}}">Read the privacy policy</a>.</p></details>
+  </div>
+</section>
+<dialog id="importer" aria-labelledby="paste-title">
+  <h2 id="paste-title">Paste a table</h2>
+  <p>Copy rows from a spreadsheet, or use comma, semicolon or tab-separated text. Your data stays in this tab.</p>
+  <label for="data">Table data</label>
+  <textarea id="data" rows="6" maxlength="2000000" placeholder="Product,Units&#10;Headphones,128&#10;Keyboard,96" spellcheck="false" autocomplete="off" autofocus></textarea>
+  <label><input id="headings" type="checkbox" checked> First row contains headings</label>
+  <p role="alert" id="error"></p>
+  <div class="buttons"><button type="button" class="button outline" id="cancel">Cancel</button><button type="button" class="button primary" id="preview">Preview table</button></div>
+</dialog>

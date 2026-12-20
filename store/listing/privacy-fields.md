@@ -1,6 +1,6 @@
 # Privacy practices
 
-Use these answers for the 1.3.1 package. The paragraphs below each permission heading are ready for the corresponding justification field.
+Use these answers for the 1.4.0 package. The paragraphs below each permission heading are ready for the corresponding justification field.
 
 ## Single purpose
 
@@ -21,7 +21,7 @@ TableXtract stores up to 20 named export presets in chrome.storage.local for reu
 ## Host access and remote code
 
 - **Host permissions** — None declared. Access follows a user action through `activeTab`.
-- **Remote code** — No. The ZIP contains all runtime JavaScript, libraries, icons and font data. The extension does not fetch or execute code from a server. File downloads use local Blob URLs. The GitHub materials and the public test pages are separate from the runtime.
+- **Remote code** — No. The ZIP contains all runtime JavaScript, libraries, icons and font data. The extension does not fetch or execute code from a server. Export downloads use local Blob URLs. The Website button opens a packaged extension page. It receives no table, source URL or settings. External links on that page open only when chosen by the user. The GitHub materials and the public test pages are separate from the runtime.
 - **Privacy policy URL** — https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/blob/main/PRIVACY.md
 
 ## Data handling
