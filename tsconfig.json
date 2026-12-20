@@ -4,5 +4,5 @@
     "lib":["ES2022","DOM","DOM.Iterable"], "jsx":"react-jsx","skipLibCheck":true,
     "types":["chrome","node","vite/client"],"noEmit":true
   },
-  "include": ["src", "demo", "website", "tests", "*.config.ts"]
+  "include": ["src", "demo", "website", "tests", "scripts/website-engine.ts", "*.config.ts"]
 }

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6542e8" />
+    <title>Deploy TableXtract · TableXtract</title>
+    <meta
+      name="description"
+      content="Host the website and its documentation on Cloudflare. All conversion runs in the browser, so the site needs no database, upload endpoint or API key."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/convert/site.css" />
+    <script defer src="/convert/links.js"></script>
+    <script defer src="/release.js"></script>
+    <script defer src="/convert/site.js"></script>
+  </head>
+  <body>
+    <tx-header></tx-header>
+    <main class="wrap article-wrap">
+      <aside>
+        <b>On this page</b><a href="#button">Deploy a copy</a><a href="#git">Connect GitHub</a
+        ><a href="#pages">Upload a ZIP</a><a href="#domain">Custom domain</a
+        ><a href="#updates">Verify and update</a>
+      </aside>
+      <article class="article">
+        <span class="kicker">Cloudflare setup</span>
+        <h1>Deploy TableXtract</h1>
+        <p class="lead">
+          Host the website and its documentation on Cloudflare. All conversion runs in the browser, so
+          the site needs no database, upload endpoint or API key.
+        </p>
+        <h2 id="button">Deploy a copy</h2>
+        <p>
+          Choose <strong>Deploy to Cloudflare</strong> to start a new Worker from the website folder.
+          Sign in, review the repository and Worker names, and confirm deployment in your own account.
+        </p>
+        <div class="buttons">
+          <a class="button primary" data-link="deploy"><i data-icon="cloud"></i>Deploy to Cloudflare</a
+          ><a class="button" data-link="dashboard">Open dashboard</a>
+        </div>
+        <p class="callout">
+          The deploy button creates a separate repository. To publish future updates from the original
+          TableXtract repository automatically, use the GitHub connection below.
+        </p>
+        <h2 id="git">Connect the existing GitHub repository</h2>
+        <ol>
+          <li>
+            In Cloudflare, open <strong>Workers &amp; Pages</strong> and create a Worker from Git. Choose
+            <a data-link="github">lknzmzd/LKNZMZD-TABLEXTRACT</a>.
+          </li>
+          <li>
+            Use <code>lknzmzd-tablextract</code> as the Worker name, <code>main</code> as the production
+            branch and <code>website</code> as the root directory.
+          </li>
+          <li>
+            Leave the build command empty. Use <code>npx wrangler deploy</code> as the deploy command.
+            The checked-in configuration serves <code>./public</code> from that directory.
+          </li>
+          <li>
+            Deploy, then check the generated HTTPS address. Changes pushed to the connected production
+            branch trigger new deployments.
+          </li>
+        </ol>
+        <h2 id="pages">Upload a ZIP to Pages</h2>
+        <p>
+          For a manual release, create a Pages project with Direct Upload and drag the ZIP below into the
+          dashboard. Its top level contains <code>index.html</code>. Choose a project name and deploy.
+          Direct Upload requires a new project if you later want Pages Git integration.
+        </p>
+        <div class="buttons">
+          <a class="button" data-link="pagesZip"><i data-icon="download"></i>Download Pages ZIP</a>
+        </div>
+        <p>
+          For Pages with Git, set the production branch to <code>main</code>, root to
+          <code>website</code>, build command to <code>exit 0</code> and output directory to
+          <code>public</code>. Use the static site preset.
+        </p>
+        <h2 id="domain">Add a custom domain</h2>
+        <p>
+          After testing, choose an unused hostname you control. For Workers, open
+          <strong>Settings → Domains &amp; Routes</strong> and add a custom domain. For Pages, use the
+          project’s <strong>Custom domains</strong> tab. Review any existing DNS records before accepting
+          changes and wait for HTTPS to become active.
+        </p>
+        <h2 id="updates">Verify and update</h2>
+        <p>
+          Check the Chrome ZIP, try all four exports and open the <a href="/docs/">guide</a>,
+          <a href="/privacy">privacy policy</a> and <a href="/app/">web app</a>. A missing path should
+          show the 404 page. Use the GitHub guide for release checks, changing links and rollback.
+        </p>
+        <div class="buttons">
+          <a class="button" data-link="guide"><i data-icon="book"></i>Deployment guide</a>
+        </div>
+      </article>
+    </main>
+    <tx-footer></tx-footer>
+  </body>
+</html>

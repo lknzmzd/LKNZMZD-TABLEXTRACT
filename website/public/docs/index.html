@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6542e8" />
+    <title>Export your first table · TableXtract</title>
+    <meta
+      name="description"
+      content="Use the website for files and pasted rows. To capture a table on another page, open the Chrome extension on that page."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/convert/site.css" />
+    <script defer src="/convert/links.js"></script>
+    <script defer src="/release.js"></script>
+    <script defer src="/convert/site.js"></script>
+  </head>
+  <body>
+    <tx-header></tx-header>
+    <main class="wrap article-wrap">
+      <aside>
+        <b>On this page</b><a href="#web">Paste or open a file</a
+        ><a href="#install">Install for Chrome</a><a href="#capture">Pick a table</a
+        ><a href="#format">Choose a format</a><a href="#limits">Limits and support</a>
+      </aside>
+      <article class="article">
+        <span class="kicker">User guide</span>
+        <h1>Export your first table</h1>
+        <p class="lead">
+          Use the website for files and pasted rows. To capture a table on another page, open the Chrome
+          extension on that page.
+        </p>
+        <div class="buttons">
+          <a class="button primary" href="/app/"><i data-icon="table"></i>Open web app</a
+          ><button class="button" data-install><i data-icon="chrome"></i>Get for Chrome</button>
+        </div>
+        <h2 id="web">Paste rows or open a file</h2>
+        <ol>
+          <li>
+            On the <a href="/convert/">file converter</a>, click <strong>Paste a table</strong> to paste spreadsheet
+            cells, or <strong>Open file</strong> to select a UTF-8 CSV, TSV or TXT file. The first line
+            determines the separator. Use tabs, commas or semicolons.
+          </li>
+          <li>
+            Uncheck <strong>First row contains headers</strong> if your first row is data. Choose
+            <strong>Preview table</strong>. Compare the row count with the original. It excludes
+            headings.
+          </li>
+          <li>
+            Select a format and click <strong>Export</strong>. The preview may shorten long values and
+            show fewer rows. The download includes the complete imported grid. Choose the copy icon for
+            tab-separated text.
+          </li>
+        </ol>
+        <p class="callout">
+          For filters, multiple worksheets or JSON with merge ranges, click
+          <strong>Open in web app</strong> under the imported table. This sends a copy directly to a new
+          tab. If your browser blocks it, open the <a href="/app/">web app</a> and choose
+          <strong>Paste data</strong>. Plain text does not carry merged-cell information.
+        </p>
+        <h2 id="install">Install for desktop Chrome</h2>
+        <p>
+          The packaged release is <strong data-version></strong>. For a manual installation, use Chrome
+          114 or newer.
+        </p>
+        <div class="buttons">
+          <a class="button primary" data-package><i data-icon="download"></i>Download Chrome ZIP</a>
+        </div>
+        <ol>
+          <li>
+            Extract the ZIP into a permanent folder. The folder should contain
+            <code>manifest.json</code> and the bundled scripts.
+          </li>
+          <li>
+            Enter <code>chrome://extensions</code> in Chrome’s address bar. Turn on
+            <strong>Developer mode</strong> and click <strong>Load unpacked</strong>.
+          </li>
+          <li>
+            Select the extracted folder. Pin <strong>LKNZMZD TableXtract</strong> from the Extensions
+            menu.
+          </li>
+          <li>
+            For an update, replace the files in the original folder, click <strong>Reload</strong> on the
+            extension card and refresh any open target pages.
+          </li>
+        </ol>
+        <p>Chrome ZIP checksum (SHA-256)</p>
+        <pre><code data-sha></code></pre>
+        <h2 id="capture">Pick a table on a webpage</h2>
+        <p>
+          Open the page containing the table. Expand any collapsed groups, then click the TableXtract
+          toolbar icon. Chrome grants access when you activate the extension in that tab. This website
+          cannot scan other tabs for you.
+        </p>
+        <ol>
+          <li>
+            Choose a table from the list or select <strong>Pick on page</strong>. Click a highlighted
+            table or use the arrow keys and Enter. Escape cancels the picker.
+          </li>
+          <li>
+            In <strong>Customize</strong>, confirm the heading count, select columns and filter rows. For
+            example, <code>2-4, 6</code> keeps the second, third, fourth and sixth data rows. Duplicate
+            removal compares only the selected columns.
+          </li>
+          <li>
+            Apply changes and check the preview. Select a format, then choose
+            <strong>Download</strong> or <strong>Copy TSV</strong>.
+          </li>
+        </ol>
+        <h2 id="format">Choose a format</h2>
+        <ul>
+          <li>
+            <strong>Excel</strong> preserves merged cells, multi-row headings and codes like 001. Choose
+            <strong>Add worksheets</strong> for up to 25 tables. Custom filters apply to the first sheet.
+          </li>
+          <li>
+            <strong>CSV</strong> works with most import tools. If everything opens in one column, change
+            the delimiter in the full exporter.
+          </li>
+          <li>
+            <strong>JSON</strong> gives records keyed by column names. For the original grid and merge
+            coordinates, choose <strong>Grid + merge ranges</strong> in the full exporter.
+          </li>
+          <li>
+            <strong>TSV</strong> is useful for pasting into spreadsheets. CSV and TSV repeat values
+            across merged cells. Formula-like text may receive a leading apostrophe.
+          </li>
+        </ul>
+        <h2 id="limits">Limits and support</h2>
+        <p>
+          The file converter accepts files up to 8 MB. Pasted and imported tables are limited to 2 million
+          characters, 30,000 grid positions, 500 columns and 10,000 rows. Split larger files before
+          importing.
+        </p>
+        <p>
+          The extension reads loaded HTML and supported ARIA tables. It cannot read images, PDF viewers,
+          canvas grids or embedded frames. If rows are missing, load the next page, rescan and compare
+          the count. The extension supports up to 250,000 grid positions and 12 million expanded text
+          characters across a workbook.
+        </p>
+        <p>
+          Use invented data in public issue reports. Include your Chrome version, output format and steps
+          to reproduce the problem.
+        </p>
+        <div class="buttons">
+          <a class="button" data-link="help"><i data-icon="book"></i>Troubleshooting</a
+          ><a class="button" data-link="support"><i data-icon="github"></i>GitHub issues</a>
+        </div>
+      </article>
+    </main>
+    <tx-footer></tx-footer>
+  </body>
+</html>

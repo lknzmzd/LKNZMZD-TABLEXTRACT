@@ -29,10 +29,13 @@ jobs:
           npm run site:build
           version=$(node -p "require('./package.json').version")
           cmp "release/TableXtract-$version-Cloudflare.zip" "downloads/TableXtract-$version-Cloudflare.zip"
+          git diff --exit-code -- website/public
+          cmp release/TableXtract-Cloudflare.zip downloads/TableXtract-Cloudflare.zip
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:extension
       - run: npm run test:site
+      - run: npm run test:website
       - uses: actions/upload-artifact@v6
         with:
           name: tablextract

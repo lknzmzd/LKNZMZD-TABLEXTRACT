@@ -1,0 +1,1 @@
+window.TableXtractRelease = Object.freeze({"version":"1.4.0","storeUrl":"","package":"/downloads/TableXtract-1.4.0-Chrome.zip","sha256":"8bd284f41805c899bcf76bb6ac007314bae8d0d124ed7e14e9a929572587649e"});

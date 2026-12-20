@@ -16,7 +16,7 @@ const sha = (data: Buffer) => createHash('sha256').update(data).digest('hex')
 // to run the same checks against a real Pages preview with its own headers.
 test.beforeAll(async () => {
   if (origin) return
-  const files = unzipSync(readFileSync('release/TableXtract-' + version + '-Cloudflare.zip'))
+  const files = unzipSync(readFileSync('release/TableXtract-Cloudflare.zip'))
   const headers = Object.fromEntries(
     strFromU8(files['_headers'])
       .split('\n\n')[0]

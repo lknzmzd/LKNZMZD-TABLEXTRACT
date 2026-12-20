@@ -1,0 +1,14 @@
+/*
+  Content-Security-Policy: default-src 'self'; connect-src 'none'; script-src 'self'; style-src 'self'; font-src 'self' data:; img-src 'self' data:; frame-ancestors 'none'; form-action 'none'; base-uri 'none'; object-src 'none'
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+
+/downloads/*
+  Content-Disposition: attachment
+
+/release.js
+  Cache-Control: no-cache
+/convert/links.js
+  Cache-Control: no-cache

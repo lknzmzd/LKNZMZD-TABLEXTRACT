@@ -8,7 +8,15 @@ Select a table on a webpage, inspect its rows and columns, and export a snapshot
 
 ## Website and Cloudflare Pages
 
-[Cloudflare setup and launch guide](CLOUDFLARE.md) · [Cloudflare upload ZIP](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.4.0-Cloudflare.zip) · [Website source](website/)
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/tree/main/website)
+
+[Automatic deployments and Workers setup](website/README.md) · [Download the complete Pages ZIP](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-Cloudflare.zip)
+
+On the hosted homepage, choose **Convert a file** to open CSV, TSV or TXT files locally. Use **Open in web app** to filter rows and customize an imported table without uploading it. **Read the guide** opens the user documentation.
+
+For automatic updates, connect this GitHub repository in Cloudflare. The deploy button creates a separate copy. The complete ZIP includes the online tools. The original 1.4.0 package remains available below.
+
+[Cloudflare setup and launch guide](CLOUDFLARE.md) · [Original 1.4.0 Pages ZIP](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.4.0-Cloudflare.zip) · [Website source](website/)
 
 Version 1.4.0 adds **Website** to the panel. It opens a new tab with the working export demo, install guide, privacy policy and support. Download a sample or paste rows to try all four formats. Switch back to your original tab to keep working on the same table. The extension passes no URL or selected data to the demo.
 

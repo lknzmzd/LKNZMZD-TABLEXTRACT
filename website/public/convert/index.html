@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#6542e8" />
+    <title>File converter · TableXtract</title>
+    <meta
+      name="description"
+      content="Open a CSV or TSV file or paste spreadsheet rows and export to Excel, CSV, JSON or TSV on your device."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/convert/site.css" />
+    <script defer src="/convert/links.js"></script>
+    <script defer src="/release.js"></script>
+    <script defer src="/convert/site.js"></script>
+    <script defer src="/assets/engine.js"></script>
+    <script defer src="/convert/exporter.js"></script>
+  </head>
+  <body>
+    <tx-header></tx-header>
+    <main>
+      <section class="hero">
+        <div class="mesh" aria-hidden="true"></div>
+        <div class="wrap split">
+          <div class="pitch">
+            <div class="release">
+              <i data-icon="table"></i> File converter <span data-version></span>
+            </div>
+            <h1>Convert a table<br />to <em>Excel or text.</em></h1>
+            <p>
+              Open a CSV or TSV file, paste spreadsheet rows or try a sample. Preview your data, then
+              download it in any of four formats.
+            </p>
+            <div class="buttons hero-cta">
+              <button type="button" class="button primary import" data-import>
+                <i data-icon="folder"></i>Open a file
+              </button>
+              <button type="button" class="button" data-import>
+                <i data-icon="clipboard"></i>Paste a table
+              </button>
+            </div>
+            <div class="guarantee">
+              <i data-icon="shield"></i> Local processing <span></span> No account required
+            </div>
+          </div>
+          <section class="exporter" aria-label="Interactive table exporter">
+            <div class="bar">
+              <div class="dataset">
+                <i data-icon="table"></i><span id="table-name">Recent orders</span
+                ><i data-icon="chevron"></i>
+                <select aria-label="Choose a table" id="sample">
+                  <option value="orders">Recent orders</option>
+                  <option value="inventory">Equipment inventory</option>
+                  <option value="shipments">Shipments by hub</option>
+                </select>
+              </div>
+              <button class="tool import" data-import><i data-icon="folder"></i>Open file</button>
+              <button
+                class="tool icon"
+                id="copy"
+                aria-label="Copy table as TSV"
+                title="Copy table as TSV"
+              >
+                <i data-icon="copy"></i>
+              </button>
+            </div>
+            <div class="matrix">
+              <div class="grid-window" tabindex="0" role="region" aria-label="Selected cells">
+                <table id="sample-table" aria-label="Recent orders">
+                  <thead>
+                    <tr>
+                      <th>Order ID</th>
+                      <th>Destination</th>
+                      <th>Status</th>
+                      <th>Total</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>#1048</td>
+                      <td>Berlin, DE</td>
+                      <td>Delivered</td>
+                      <td>€248.00</td>
+                    </tr>
+                    <tr>
+                      <td>#1049</td>
+                      <td>Paris, FR</td>
+                      <td>In transit</td>
+                      <td>€129.50</td>
+                    </tr>
+                    <tr>
+                      <td>#1050</td>
+                      <td>Milan, IT</td>
+                      <td>Pending</td>
+                      <td>€86.00</td>
+                    </tr>
+                    <tr>
+                      <td>#1051</td>
+                      <td>Madrid, ES</td>
+                      <td>Delivered</td>
+                      <td>€312.00</td>
+                    </tr>
+                    <tr>
+                      <td>#1052</td>
+                      <td>Warsaw, PL</td>
+                      <td>In transit</td>
+                      <td>€175.25</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <b></b><b></b><b></b><b></b>
+            </div>
+            <div class="meta">
+              <span id="summary">5 rows × 4 columns</span>
+              <div id="import-actions" hidden>
+                <button id="advanced" class="text">Open in web app</button
+                ><button id="remove" class="text">Remove data</button>
+              </div>
+              <span class="sample-label" id="sample-label">Sample table</span>
+            </div>
+            <div class="export-controls">
+              <div class="formats" role="group" aria-label="File format">
+                <button data-format="xlsx" aria-pressed="true"><i data-icon="excel"></i>Excel</button>
+                <button data-format="csv" aria-pressed="false"><i data-icon="file"></i>CSV</button>
+                <button data-format="json" aria-pressed="false"><i data-icon="braces"></i>JSON</button>
+                <button data-format="tsv" aria-pressed="false"><i data-icon="columns"></i>TSV</button>
+              </div>
+              <button id="export" class="button primary"><i data-icon="download"></i>Export</button>
+            </div>
+            <div id="result" class="toast" role="status" hidden></div>
+          </section>
+        </div>
+      </section>
+      <section class="answers">
+        <div class="wrap faq">
+          <div>
+            <h2>Working with files</h2>
+            <a href="/docs/" class="text"><i data-icon="book"></i>Read the guide</a>
+          </div>
+          <div class="questions">
+            <details>
+              <summary>Which files can I open?</summary>
+              <p>
+                Choose a UTF-8 CSV, TSV or TXT file up to 8 MB, 2 million characters, 30,000 cells, 500
+                columns and 10,000 rows. The separator is detected from the first line.
+              </p>
+            </details>
+            <details>
+              <summary>Can I filter rows before exporting?</summary>
+              <p>
+                Choose <strong>Open in web app</strong> under the imported table. Use Customize to keep
+                only the rows and columns you need.
+              </p>
+            </details>
+            <details>
+              <summary>What happens to my file?</summary>
+              <p>
+                The converter processes your data in this browser. To clear a table, select it and click
+                Remove data. If you also opened the web app, reload that tab separately.
+                <a href="/privacy">Privacy policy</a>
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+    <tx-footer></tx-footer>
+    <dialog id="importer" aria-labelledby="paste-heading">
+      <form id="import-form">
+        <button type="button" class="close" data-close aria-label="Close"><i data-icon="x"></i></button>
+        <h2 id="paste-heading">Use your own table</h2>
+        <p>Paste spreadsheet cells or choose a UTF-8 CSV or TSV file. The data stays in this tab.</p>
+        <textarea
+          aria-label="Table data"
+          placeholder="Product,Units&#10;Notebook,24&#10;Pencil,80"
+          spellcheck="false"
+          autofocus
+        ></textarea>
+        <input
+          id="file"
+          type="file"
+          accept=".csv,.tsv,.txt,text/csv,text/tab-separated-values,text/plain"
+          hidden
+        />
+        <div class="file-picker">
+          <button id="browse" class="button small" type="button">
+            <i data-icon="folder"></i>Choose file</button
+          ><span id="filename">No file selected</span>
+        </div>
+        <label class="checkbox"
+          ><input type="checkbox" id="headers" checked />First row contains headers</label
+        >
+        <div class="problem" role="alert"></div>
+        <div class="buttons">
+          <button type="button" data-close class="button">Cancel</button
+          ><button type="submit" class="button primary">Preview table</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
