@@ -47,6 +47,8 @@ for (const name of [
   '.prettierrc',
   'README.md',
   'PRIVACY.md',
+  'SUPPORT.md',
+  'store',
   'CHROME-TESTS.md',
   'qa',
   'package.json',

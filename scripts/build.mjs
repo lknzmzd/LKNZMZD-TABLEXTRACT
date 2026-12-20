@@ -21,11 +21,20 @@ const notices = [
 rmSync('dist', { recursive: true, force: true })
 mkdirSync('dist', { recursive: true })
 cpSync('public', 'dist', { recursive: true })
-for (const n of [16, 32, 48, 128])
-  await sharp(icon)
-    .resize(n, n)
-    .png()
-    .toFile('dist/icon' + n + '.png')
+// The Web Store square mark sits on a transparent 128px canvas.
+for (const n of [16, 32, 48, 128]) {
+  const size = n === 128 ? 96 : n
+  const markImage = sharp(icon, { density: n === 128 ? 288 : 72 }).resize(size, size)
+  if (n === 128)
+    markImage.extend({
+      top: 16,
+      right: 16,
+      bottom: 16,
+      left: 16,
+      background: { r: 0, g: 0, b: 0, alpha: 0 },
+    })
+  await markImage.png().toFile('dist/icon' + n + '.png')
+}
 save('dist/NOTICES.txt', notices)
 async function bundle(entry, demo = false) {
   const result = await build({

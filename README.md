@@ -1,10 +1,18 @@
 # LKNZMZD TableXtract
 
-Version 1.3.0 · Chrome Manifest V3 · Local processing
+Version 1.3.1 · Chrome Manifest V3 · Local processing
 
 Select a table on a webpage, inspect its rows and columns, and export a snapshot to Excel, CSV, JSON or TSV. All runtime code, icons and fonts ship in the package.
 
-[Download for Chrome](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.0-Chrome.zip) · [Download offline demo](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.0-Demo.html) · [Verification](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/actions) · [Earlier 1.2.0 report](CHROME-TESTS.md) · [Privacy](PRIVACY.md)
+[Download for Chrome](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.1-Chrome.zip) · [Download offline demo](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.0-Demo.html) · [Verification](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/actions) · [Chrome test report](CHROME-TESTS.md) · [Privacy](PRIVACY.md)
+
+## Chrome Web Store package
+
+[Publisher kit](https://github.com/lknzmzd/LKNZMZD-TABLEXTRACT/raw/refs/heads/main/downloads/TableXtract-1.3.1-Store-Kit.zip) · [Store listing and artwork](store/README.md) · [Support](SUPPORT.md) · [Checksums](downloads/SHA256SUMS)
+
+Version 1.3.1 updates the store summary and icon padding. The extension code, permissions and standalone demo are unchanged from 1.3.0. Use the Chrome ZIP for the dashboard upload. The publisher kit also includes the listing, reviewer steps, privacy disclosures, five screenshots, both promotional tiles and test evidence.
+
+![TableXtract preview, picker and export controls](store/screenshots/01-preview.png)
 
 ## New in 1.3.0
 
@@ -28,7 +36,7 @@ Open **Customize** beside the preview to filter rows, choose columns and set the
 
 ## Quick start
 
-1. Download **TableXtract-1.3.0-Chrome.zip** from the link above and extract it to a folder you can leave in place.
+1. Download **TableXtract-1.3.1-Chrome.zip** from the link above and extract it to a folder you can leave in place.
 2. Open `chrome://extensions` in desktop Chrome. Turn on **Developer mode**, click **Load unpacked** and select the extracted directory containing `manifest.json`.
 3. Visit a regular webpage with a table. Click **LKNZMZD TableXtract** in the Extensions menu. Pin it for quicker access.
 4. Choose a table from the list or click **Pick on page**. Click the table, or use arrow keys and Enter. Esc cancels the picker.
@@ -107,7 +115,7 @@ npm run test:live
 
 Set `PYTHON` if Python is installed under another name. For a visible Chrome window, set `HEADED=1`. Set `FULL_CHROMIUM_PATH` to a recent Google Chrome for Testing executable to run against a specific version. The suite needs Chrome's `Extensions.triggerAction` support. If an outbound proxy is required, set `TEST_PROXY` to its URL.
 
-The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The archived 1.2.0 desktop report describes a separate native pointer check. The current live workflow activates the toolbar action using Chrome’s extension test command.
+The test loads the extension ZIP in a temporary profile, activates its toolbar action, and exercises the panel with pointer and keyboard events. It reads the production panel through the Chrome debugging protocol and leaves its shadow root closed. The 1.3.1 desktop report includes a separate native pointer check. The current live workflow activates the toolbar action using Chrome’s extension test command.
 
 Each case saves the source cells, span information, downloaded files and a result record under `test-results/live/`. The checker reads the files independently, compares every cell in source order, checks record keys, and verifies workbook merges and frozen headers. The two tables with spans also exercise Grid JSON. The sortable example checks a filtered export with an omitted column and a custom name. The sorted example tests a two-sheet workbook, and the production table tests semicolon CSV and an additional selection of the second row beneath two heading levels. To repeat one case, use `npm run test:live -- mars`. Other case IDs are `sort`, `posters`, `iana`, `wiki` and `hours`.
 
@@ -115,3 +123,11 @@ Each case saves the source cells, span information, downloaded files and a resul
 ## Download verification
 
 Run `sha256sum --check downloads/SHA256SUMS` from the repository root to verify the versioned downloads. The main workflow runs unit, browser and unpacked extension tests. A separate workflow loads the published ZIP in a temporary browser profile and exercises six tables on five external pages. Its summary excludes source tables and exported files. External site availability and page changes can affect this workflow.
+
+## Rebuild the store kit
+
+After `npm run package`, run `npm run store:kit` to validate the release, store images, listing fields and QA fingerprints and write the publisher archive under `release/`. The GitHub workflow verifies the checked-in uploads after building.
+
+To refresh the screenshots, run `npm run store:capture` with a current Chrome for Testing build. The script loads the unpacked contents of the actual release ZIP in a disposable profile. It uses local fixtures and blocks external page requests. Set `FULL_CHROMIUM_PATH` to select a browser executable. Inspect the results before replacing the published assets.
+
+For a new release, repeat the live tests and update the QA records, store fields and report before packaging. The verification step rejects results for a different upload. Keep downloaded test tables and browser profiles out of Git.

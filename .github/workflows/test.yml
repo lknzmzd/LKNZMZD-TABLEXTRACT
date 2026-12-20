@@ -18,6 +18,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run package
+      - name: Verify the store upload, artwork and publisher kit
+        run: |
+          npm run store:kit
+          version=$(node -p "require('./package.json').version")
+          cmp release/TableXtract-Chrome.zip "downloads/TableXtract-$version-Chrome.zip"
+          cmp "release/TableXtract-$version-Store-Kit.zip" "downloads/TableXtract-$version-Store-Kit.zip"
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run test:extension

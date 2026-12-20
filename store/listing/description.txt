@@ -1,0 +1,18 @@
+Export a table from the page you’re viewing to Excel, CSV, JSON or TSV. Click TableXtract to scan the active page and preview the first supported table. Table data stays on your device. No account or upload is needed.
+
+Choose a table from the list or select it directly on the page. Check the row count, filter for the text you need and leave out unnecessary columns before saving. For example, narrow a shipping schedule to rail routes and remove the cost column before sharing it.
+
+Need just part of a long report? Enter row ranges such as 2-4, 7. Search column headings, set the number of header rows or remove exact duplicates across the columns you keep. The preview retains the original row numbers so you can check your selection.
+
+Choose how to use your data
+
+• Excel keeps merged cells and freezes detected header rows. Add other tables from the same page as separate worksheets in one workbook.
+• CSV supports comma and semicolon separators.
+• JSON can produce records with grouped column names or a grid with merge ranges.
+• TSV lets you download a tab-separated file or copy the previewed selection straight into a spreadsheet.
+
+You can also clean up spacing, remove empty rows, name the download and save frequently used export settings as local presets. Presets do not store the table contents.
+
+What TableXtract can read
+
+TableXtract works with rendered HTML tables and supported accessible grids. It exports a snapshot of loaded rows. Load the rows you need first, then rescan if the page changes. It does not follow pagination, read tables inside frames or extract text from PDFs, images or canvas drawings.

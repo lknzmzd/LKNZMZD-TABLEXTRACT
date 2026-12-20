@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "LKNZMZD TableXtract",
-  "description": "Pick a table on the current page, preview its structure and export locally to Excel, CSV, JSON or TSV.",
-  "version": "1.3.0",
+  "description": "Export web tables to Excel, CSV, JSON or TSV. Preview the data, filter rows and choose columns on your device.",
+  "version": "1.3.1",
   "minimum_chrome_version": "114",
   "permissions": [
     "activeTab",
