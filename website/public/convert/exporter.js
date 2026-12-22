@@ -90,6 +90,21 @@
       grid.width +
       (grid.width === 1 ? ' column' : ' columns') +
       (limit < n ? ' · Showing ' + limit : '')
+    // Profile the complete imported dataset, not just the visible preview.
+    if (personal) {
+      let empty = 0
+      let duplicate = 0
+      const seen = new Set()
+      for (let i = grid.headerRows; i < grid.rows.length; i++) {
+        const row = grid.rows[i]
+        for (const value of row) if (!value.trim()) empty++
+        const key = JSON.stringify(row)
+        if (seen.has(key)) duplicate++
+        else seen.add(key)
+      }
+      byId('summary').textContent +=
+        ' · ' + empty + ' empty cells · ' + duplicate + ' duplicate rows'
+    }
     byId('result').hidden = true
     table.closest('.grid-window').scrollTo(0, 0)
   }
