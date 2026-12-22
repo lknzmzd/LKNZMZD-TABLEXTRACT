@@ -130,13 +130,17 @@
     if (!pending || e.origin !== location.origin || e.source !== pending.tab || e.data !== 'tx-ready')
       return
     pending.tab.postMessage(
-      { type: 'tx-data', text: importedText, headers: samples.mine.headerRows === 1 },
+      { type: 'tx-data', text: pending.text, headers: pending.headers },
       location.origin,
     )
     clearTransfer()
   })
   byId('advanced').onclick = () => {
     clearTransfer()
+    if (!samples.mine || !importedText) {
+      tell('Import your own table before opening the advanced workspace.')
+      return
+    }
     const tab = window.open('/app/#import', '_blank')
     if (!tab) {
       tell('Allow a new tab or paste directly in the web app.')
@@ -144,6 +148,8 @@
     }
     pending = {
       tab,
+      text: importedText,
+      headers: samples.mine.headerRows === 1,
       timeout: setTimeout(() => {
         clearTransfer()
         tell('Transfer expired. Paste directly in the web app.')
