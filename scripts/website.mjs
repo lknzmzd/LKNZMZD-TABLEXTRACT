@@ -157,5 +157,5 @@ function lknzmzdPublicSeo(html) {
   const tags = [["name","author","Ilkin Azimzade"],["name","description","Select a table on a webpage and export it to Excel, CSV, JSON or TSV. A LKNZMZD project by Ilkin Azimzade."],["property","og:type","website"],["property","og:site_name","LKNZMZD"],["property","og:title","LKNZMZD TableXtract"],["property","og:description","Select a table on a webpage and export it to Excel, CSV, JSON or TSV. A LKNZMZD project by Ilkin Azimzade."],["property","og:url","https://tablextract.lknzmzd.com/"],["name","twitter:card","summary"],["name","twitter:title","LKNZMZD TableXtract"],["name","twitter:description","Select a table on a webpage and export it to Excel, CSV, JSON or TSV. A LKNZMZD project by Ilkin Azimzade."]];
   const additions = tags.filter(([key, name]) => !new RegExp('\\b' + key + '\\s*=\\s*["\\\']' + name + '["\\\']', 'i').test(head)).map(([key, name, value]) => '<meta ' + key + '="' + name + '" content="' + value + '">');
   if (!/\brel\s*=\s*["']canonical["']/i.test(head)) additions.push("<link rel=\"canonical\" href=\"https://tablextract.lknzmzd.com/\">");
-  return html.replace(/<\/head>/i, () => additions.join('\n') + '\n</head>');
+  return html.replace(/<\/head>/i, () => '\n  ' + additions.join('\n  ') + '\n</head>');
 }
