@@ -44,7 +44,7 @@ for (const name of readdirSync('cloudflare')) {
         '<h2>Offline demo and support</h2>',
         '<h2>File converter and web app</h2><p>The converter reads the chosen file in memory. Open in web app transfers the text and header choice directly to a new tab on this site, using a browser message. No rows enter the URL. Remove imported data or reload each tab separately. The web app stores only named presets you save in local browser storage. Delete them under Presets or clear site data.</p><h2>Offline demo and support</h2>',
       )
-    save(root + '/' + name, html.replace(/[ \t]+$/gm, ''))
+    save(root + '/' + name, (name === 'index.html' ? lknzmzdPublicSeo(html) : html).replace(/[ \t]+$/gm, ''))
   } else if (name !== '_headers') cpSync('cloudflare/' + name, root + '/' + name, { recursive: true })
 }
 assert(file(root + '/index.html', 'utf8').includes('/convert/'))
@@ -149,3 +149,13 @@ assert.deepEqual(unzipSync(zip), files)
 mkdirSync('release', { recursive: true })
 save('release/TableXtract-Cloudflare.zip', zip)
 console.log('Packaged', Object.keys(files).length, 'site files. Chrome version', version)
+
+
+// Public homepage metadata; never applied to demo, private, or workspace routes.
+function lknzmzdPublicSeo(html) {
+  const head = html.split(/<\/head>/i)[0];
+  const tags = [["name","author","Ilkin Azimzade"],["name","description","Select a table on a webpage and export it to Excel, CSV, JSON or TSV. A LKNZMZD project by Ilkin Azimzade."],["property","og:type","website"],["property","og:site_name","LKNZMZD"],["property","og:title","LKNZMZD TableXtract"],["property","og:description","Select a table on a webpage and export it to Excel, CSV, JSON or TSV. A LKNZMZD project by Ilkin Azimzade."],["property","og:url","https://tablextract.lknzmzd.com/"],["name","twitter:card","summary"],["name","twitter:title","LKNZMZD TableXtract"],["name","twitter:description","Select a table on a webpage and export it to Excel, CSV, JSON or TSV. A LKNZMZD project by Ilkin Azimzade."]];
+  const additions = tags.filter(([key, name]) => !new RegExp('\\b' + key + '\\s*=\\s*["\\\']' + name + '["\\\']', 'i').test(head)).map(([key, name, value]) => '<meta ' + key + '="' + name + '" content="' + value + '">');
+  if (!/\brel\s*=\s*["']canonical["']/i.test(head)) additions.push("<link rel=\"canonical\" href=\"https://tablextract.lknzmzd.com/\">");
+  return html.replace(/<\/head>/i, () => additions.join('\n') + '\n</head>');
+}
